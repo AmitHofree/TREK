@@ -22,6 +22,20 @@ const UI_VERSION = BUILD_VERSION ?? JSON.parse(readFileSync(new URL('./package.j
 const DEV_PORT = Number(process.env.TREK_DEV_PORT) || 5173;
 const API_TARGET = process.env.TREK_DEV_API || 'http://localhost:3001';
 
+// The browser sends `Origin: http://localhost:<port>` on every non-GET request it
+// makes to this dev origin (login is a POST), while `changeOrigin` rewrites Host to
+// the upstream. A server with ALLOWED_ORIGINS then sees a cross-origin request from
+// an origin it was never told about and refuses it — 403 "Not allowed by CORS" on
+// the login screen. Rewrite Origin the same way changeOrigin rewrites Host, so the
+// upstream receives the same-origin request it is for the browser.
+const rewriteProxyOrigin = (proxy) => {
+  const rewrite = (proxyReq, req) => {
+    if (req.headers.origin) proxyReq.setHeader('origin', API_TARGET);
+  };
+  proxy.on('proxyReq', rewrite);
+  proxy.on('proxyReqWs', rewrite);
+};
+
 export default defineConfig(({ mode }) => ({
   define: { __TREK_UI_VERSION__: JSON.stringify(UI_VERSION) },
   plugins: [
@@ -382,22 +396,31 @@ export default defineConfig(({ mode }) => ({
       '/api': {
         target: API_TARGET,
         changeOrigin: true,
+        configure: rewriteProxyOrigin,
       },
       '/plugin-frame': {
         target: API_TARGET,
         changeOrigin: true,
+        configure: rewriteProxyOrigin,
       },
       '/uploads': {
         target: API_TARGET,
         changeOrigin: true,
+        configure: rewriteProxyOrigin,
       },
       '/ws': {
         target: API_TARGET,
+        changeOrigin: true,
+        configure: rewriteProxyOrigin,
+        // Without changeOrigin the upstream gets this dev server's Host header
+        // and, over HTTPS, no SNI for its own name — so a vhosted reverse proxy
+        // answers the upgrade with its default (self-signed) certificate.
         ws: true,
       },
       '/mcp': {
         target: API_TARGET,
         changeOrigin: true,
+        configure: rewriteProxyOrigin,
       },
       // OAuth 2.1 endpoints handled by backend (SDK authorize handler + token/revoke)
       // /oauth/authorize goes to backend so the SDK can redirect to /oauth/consent
@@ -405,22 +428,27 @@ export default defineConfig(({ mode }) => ({
       '/oauth/authorize': {
         target: API_TARGET,
         changeOrigin: true,
+        configure: rewriteProxyOrigin,
       },
       '/oauth/token': {
         target: API_TARGET,
         changeOrigin: true,
+        configure: rewriteProxyOrigin,
       },
       '/oauth/register': {
         target: API_TARGET,
         changeOrigin: true,
+        configure: rewriteProxyOrigin,
       },
       '/oauth/revoke': {
         target: API_TARGET,
         changeOrigin: true,
+        configure: rewriteProxyOrigin,
       },
       '/.well-known': {
         target: API_TARGET,
         changeOrigin: true,
+        configure: rewriteProxyOrigin,
       },
     },
   },

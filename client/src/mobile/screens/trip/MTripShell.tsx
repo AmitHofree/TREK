@@ -908,8 +908,8 @@ export default function MTripShell({
       )}
 
       {/* ── Bottom dock (replaces the global bottom nav on this screen) ── */}
-      {/* A tab's list fades out under the dock rather than showing in the gap below it; a map runs to the edge. */}
-      {!wide && !MAP_TABS.has(trTab) && <MDockScrim />}
+      {/* A list fades out under the dock and a map runs to the edge; the plan's edit feed rolls like the lists. */}
+      {!wide && (!MAP_TABS.has(trTab) || (trTab === 'plan' && view === 'plan' && mode === 'edit')) && <MDockScrim />}
       {!wide && <nav className="absolute inset-x-4 z-40 flex h-[62px] items-center justify-around rounded-[31px] border border-[color:var(--m-gbr)] bg-[color:var(--m-dock)] px-[14px] shadow-[0_16px_44px_-14px_rgba(0,0,0,.35)] backdrop-blur-[30px] backdrop-saturate-[1.4] bottom-[calc(env(safe-area-inset-bottom,0px)+12px)]">
         {dockTabs.map(({ id, icon: Icon }) => {
           // While More is open the dock points at More, not at the tab under it.

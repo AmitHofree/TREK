@@ -27,6 +27,21 @@ const placeIdsOf = (items: Assignment[]): number[] =>
   [...new Set(items.map(a => a.place?.id).filter((id): id is number => id != null))]
 
 /**
+ * What a surface that draws one day asks of it. The go-mode pager keeps all
+ * three on; the edit-mode feed renders every day at once, so each day section
+ * asks for its route legs and its weather only once it is near the viewport
+ * (MPlanFeedDay), and no day carries an up-next clock there at all.
+ */
+export interface MPlanTimelineOptions {
+  /** Draw the day's connectors: the route calculation behind them (OSRM). Default on. */
+  computeRoute?: boolean
+  /** Fetch the day's weather chip. Default on. */
+  fetchWeather?: boolean
+  /** Keep the up-next clock ticking every half minute. Default on. */
+  liveClock?: boolean
+}
+
+/**
  * State + actions behind the mobile plan timeline. Everything data-shaped comes
  * from the planner (same store the desktop page drives, so WS sync / offline /
  * undo stay intact); this hook only derives the day's rows and packages the
@@ -34,7 +49,8 @@ const placeIdsOf = (items: Assignment[]): number[] =>
  * remove/edit place, the add bars, optimize and the Google-Maps export.
  * Reads tripStore directly only for dayNotes, which the planner doesn't expose.
  */
-export function useMPlanTimeline(planner: TripPlanner, forDayId?: number | null) {
+export function useMPlanTimeline(planner: TripPlanner, forDayId?: number | null, options: MPlanTimelineOptions = {}) {
+  const { computeRoute = true, fetchWeather = true, liveClock = true } = options
   const {
     tripId, days, assignments, reservations, tripAccommodations,
     t, language, settings, toast, tripActions, pushUndo, updateRouteForDay, routeProfile,
@@ -91,10 +107,13 @@ export function useMPlanTimeline(planner: TripPlanner, forDayId?: number | null)
   // we run a dedicated, always-enabled calculation just for the connectors and
   // use only its segments — the polyline it produces is ignored here.
   // The road trip's vias bend these connectors the way the road was picked (#2580).
+  // A feed day that has not come near the viewport yet switches the calculation
+  // off (MPlanTimelineOptions.computeRoute); its rows render without connectors
+  // until it does, and the calculation starts the moment the flag flips back.
   const { routeSegments: connSegments } = useRouteCalculation(
     { assignments, roadtripVias: planner.roadtripVias.byDay },
     selectedDayId,
-    true,
+    computeRoute,
     routeProfile,
     tripAccommodations,
   )
@@ -120,9 +139,13 @@ export function useMPlanTimeline(planner: TripPlanner, forDayId?: number | null)
   // ── Up next (go mode) — a real countdown, re-evaluated every half minute ──
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
+    // A day without an up-next card (the feed) never starts the clock; `now`
+    // then stays at the mount time and the pick below goes stale, which
+    // nothing there renders.
+    if (!liveClock) return
     const timer = window.setInterval(() => setNow(new Date()), 30_000)
     return () => window.clearInterval(timer)
-  }, [])
+  }, [liveClock])
   const upNext = useMemo(() => findUpNext(day, dayAssignments, now), [day, dayAssignments, now])
 
   // ── Weather chip — anchored to the day's first located stop, else its hotel ──
@@ -137,13 +160,15 @@ export function useMPlanTimeline(planner: TripPlanner, forDayId?: number | null)
 
   const [weather, setWeather] = useState<WeatherResult | null>(null)
   useEffect(() => {
-    if (!day?.date || !weatherAnchor) { setWeather(null); return }
+    // A day the viewport has not reached yet (MPlanTimelineOptions.fetchWeather)
+    // asks for nothing; the chip simply stays off until it does.
+    if (!fetchWeather || !day?.date || !weatherAnchor) { setWeather(null); return }
     let cancelled = false
     weatherApi.get(weatherAnchor.lat, weatherAnchor.lng, day.date.slice(0, 10), language)
       .then(data => { if (!cancelled) setWeather(data.error ? null : data) })
       .catch(() => { if (!cancelled) setWeather(null) })
     return () => { cancelled = true }
-  }, [day?.date, weatherAnchor, language])
+  }, [fetchWeather, day?.date, weatherAnchor, language])
 
   // ── Expanded auto-transit rows ──
   const [openTransitKeys, setOpenTransitKeys] = useState<Set<string>>(new Set())

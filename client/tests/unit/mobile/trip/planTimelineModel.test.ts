@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
-  breaksChronology, buildPlanRows, buildPlanTimeline, cityPillsForDay, findUpNext, getTransitMeta, hotelChipsForDay,
+  breaksChronology, buildPlanRows, buildPlanTimeline, findUpNext, getTransitMeta, hotelChipsForDay,
   hotelLegsForDay, itemHasTime, parseReservationMeta, transportSubtitle,
   type TransportEntry,
 } from '../../../../src/mobile/screens/trip/plan/planTimelineModel'
@@ -785,25 +785,6 @@ describe('planTimelineModel: a day that lands and then drives to the hotel (#250
       })
       expect(rows.map(r => r.key)).toEqual(['tr-75', 'pl-11', 'tr-76', 'note-42', 'tr-77', 'conn-tr-77', 'pl-12'])
     })
-  })
-})
-
-describe('planTimelineModel — cityPillsForDay', () => {
-  const t = ((key: string, params?: Record<string, string | number>) =>
-    params ? `${key}:${Object.values(params).join(',')}` : key) as unknown as TranslationFn
-
-  it('FE-MOB-PTLM-028: splits a transfer title into one pill per city', () => {
-    expect(cityPillsForDay({ ...DAY2, title: 'Tokyo → Kyoto ' } as Day, t)).toEqual(['Tokyo', 'Kyoto'])
-  })
-
-  it('FE-MOB-PTLM-029: keeps a plain title as a single pill', () => {
-    expect(cityPillsForDay(DAY2, t)).toEqual(['Old Town'])
-  })
-
-  it('FE-MOB-PTLM-030: falls back to the day number for blank or arrow-only titles', () => {
-    expect(cityPillsForDay({ ...DAY2, title: '   ' } as Day, t)).toEqual(['planner.dayN:2'])
-    expect(cityPillsForDay({ ...DAY2, title: ' → ' } as Day, t)).toEqual(['planner.dayN:2'])
-    expect(cityPillsForDay(undefined, t)).toEqual(['planner.dayN:0'])
   })
 })
 

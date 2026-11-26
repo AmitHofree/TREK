@@ -675,7 +675,7 @@
       "feature": "Per-leg travel mode and connector mode menu",
       "hooks": ["src/components/Planner/useLegModeActions.ts"],
       "desktop": ["src/components/Planner/DayPlanSidebar.tsx"],
-      "mobile": ["src/mobile/screens/trip/plan/MPlanTimeline.tsx", "src/mobile/screens/trip/plan/useMPlanTimeline.ts"]
+      "mobile": ["src/mobile/screens/trip/plan/MPlanDayRows.tsx", "src/mobile/screens/trip/plan/useMPlanTimeline.ts"]
     },
     {
       "feature": "Permissions panel",
@@ -1162,10 +1162,14 @@
     "src/mobile/screens/trip/places/MPlacesBulkCategorySheet.tsx": "Markup only; categories and the pick handler come through props from MPlacesBrowser.",
     "src/mobile/screens/trip/places/MPlacesToursModeSwitch.tsx": "Markup only places or tours toggle; value and onChange come through props from MPlacesBrowser.",
     "src/mobile/screens/trip/places/placesBrowserModel.ts": "Phone pool helpers over the shared utils/placesFilter, placeSearch and plannedPlaces.",
+    "src/mobile/screens/trip/plan/MPlanAddDayBar.tsx": "Markup only; the add actions and their gates come from the planner's useDayAdd (handleAddDay, dayAdd), shared by the days sheet and the plan feed.",
+    "src/mobile/screens/trip/plan/MPlanFeed.tsx": "Phone only vertical rolling feed for the plan tab's edit mode; every day runs on the shared useMPlanTimeline, exactly as the go-mode timeline page does.",
+    "src/mobile/screens/trip/plan/MPlanFeedDay.tsx": "Markup only; one collapsible day section of the plan feed, with its rows, stay chips and actions from the shared useMPlanTimeline.",
     "src/mobile/screens/trip/plan/MPlanTimelineRows.tsx": "Markup only timeline rows; row data comes from MPlanTimeline and planTimelineModel.",
     "src/mobile/screens/trip/plan/MRouteAppsSheet.tsx": "Markup only; the route apps come from the shared components/Planner/dayRouteApps the desktop menu uses too.",
     "src/mobile/screens/trip/plan/openRouteTarget.ts": "Phone only helper that opens a route target: a web link in a new tab, geo: in place.",
     "src/mobile/screens/trip/plan/planTimelineModel.ts": "Phone plan timeline row builder over the shared utils/dayMerge, dayOrder and dayTourProjection.",
+    "src/mobile/screens/trip/plan/useMPlanDayOpeners.ts": "Phone only helpers of the shared plan-day chrome (the stay/place openings, the Maps action, the glass chip constants); both plan modes and their rows draw through them.",
     "src/mobile/screens/trip/plan/useMPlanDragReorder.ts": "Phone only long press drag gesture; the reorder itself runs through the handler it is given.",
     "src/mobile/screens/trip/roadtrip/MRoadtripRows.tsx": "Markup only road trip rows over the shared Roadtrip models the desktop sidebar rows also use.",
     "src/mobile/screens/trip/roadtrip/MRoadtripTab.tsx": "Phone road trip tab over the shared roadtripRowModel, stopBookings and nightBookend RoadtripSidebar uses.",

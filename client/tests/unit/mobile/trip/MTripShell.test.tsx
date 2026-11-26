@@ -261,6 +261,20 @@ describe('MTripShell', () => {
     expect(screen.queryByTestId('tab-panel')).not.toBeInTheDocument()
   })
 
+  // The plan tab's edit mode is a rolling feed that runs on under the dock the way
+  // the list tabs' rows do, so it fades out under it too; Travel's boxed timeline
+  // ends above the dock and needs no fade.
+  it('FE-MOB-SHELL-099: the dock scrim follows the plan tab into its edit-mode feed', () => {
+    const { container } = renderShell()
+    expect(container.querySelector('.m-dock-scrim')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'trip.mobilePlan' }))
+    expect(container.querySelector('.m-dock-scrim')).not.toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'mobileTrip.travel' }))
+    expect(container.querySelector('.m-dock-scrim')).toBeNull()
+  })
+
   it('FE-MOB-SHELL-010: the browse segment swaps the timeline for the places browser', () => {
     renderShell()
     fireEvent.click(screen.getByRole('button', { name: 'trip.mobilePlaces' }))

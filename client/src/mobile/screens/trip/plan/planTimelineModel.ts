@@ -305,16 +305,6 @@ export function hotelLegsForDay(
   return { top: legOf(morning, 'morning', owners.top), bottom: legOf(evening, 'evening', owners.bottom) }
 }
 
-/** The day headline as city pills — a "Tokyo → Kyoto" title becomes two pills with an arrow. */
-export function cityPillsForDay(day: Day | undefined, t: TranslationFn): string[] {
-  const title = day?.title?.trim()
-  if (title) {
-    const parts = title.split('→').map(p => p.trim()).filter(Boolean)
-    if (parts.length > 0) return parts
-  }
-  return [t('planner.dayN', { n: day?.day_number ?? 0 })]
-}
-
 export interface UpNext {
   assignment: Assignment
   /** Minutes until the start time — only when the day is today and the stop is still ahead. */
