@@ -1,0 +1,93 @@
+name: Build & Push Fork Docker Image
+
+on:
+  push:
+    branches:
+      - fork
+  workflow_dispatch:
+    inputs:
+      tag_suffix:
+        description: "Optional tag suffix (defaults to 7-char commit SHA, producing <version>-<sha>)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: fork-docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.repository == 'AmitHofree/TREK'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Compute image metadata
+        id: meta
+        env:
+          TAG_SUFFIX: ${{ inputs.tag_suffix }}
+        run: |
+          set -euo pipefail
+          pkg_version="$(node -p "require('./package.json').version")"
+          short_sha="$(git rev-parse --short=7 HEAD)"
+          suffix="${TAG_SUFFIX:-$short_sha}"
+          # Sanitize suffix for Docker tags ([a-zA-Z0-9_.-])
+          suffix="$(printf '%s' "$suffix" | tr -c 'a-zA-Z0-9_.-' '-' | sed 's/^-*//;s/-*$//')"
+          image_tag="${pkg_version}-${suffix}"
+          # Use semver build metadata (+) so APP_VERSION compares >= upstream version
+          # while still being unique per build for client/server bundle handoff.
+          app_version="${pkg_version}+${suffix}"
+          image_name="ghcr.io/$(printf '%s' "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+          {
+            echo "image_name=${image_name}"
+            echo "image_tag=${image_tag}"
+            echo "app_version=${app_version}"
+            echo "revision=$(git rev-parse HEAD)"
+            echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push linux/amd64 image
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            APP_VERSION=${{ steps.meta.outputs.app_version }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.meta.outputs.revision }}
+            org.opencontainers.image.created=${{ steps.meta.outputs.created }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.app_version }}
+
+      - name: Summary
+        run: |
+          {
+            echo "### Fork image published"
+            echo ""
+            echo "- **Image:** \`${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}\`"
+            echo "- **APP_VERSION:** \`${{ steps.meta.outputs.app_version }}\`"
+            echo "- **Digest:** \`${{ steps.build.outputs.digest }}\`"
+            echo ""
+            echo '```nix'
+            echo 'image = "${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}";'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
