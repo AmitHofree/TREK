@@ -763,6 +763,7 @@ export default function MTripShell({
           <GlassSegment activeKey={`${listsTab}:${language}`}>
             {([
               { value: 'packing' as const, label: t('todo.subtab.packing') },
+              { value: 'shopping' as const, label: t('todo.subtab.shopping') },
               { value: 'todo' as const, label: t('todo.subtab.todo') },
             ]).map(seg => (
               <button

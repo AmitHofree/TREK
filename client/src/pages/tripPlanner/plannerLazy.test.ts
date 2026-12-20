@@ -7,6 +7,7 @@ const label = vi.hoisted(() => (text: string) => () => text)
 
 vi.mock('../../components/Planner/ReservationsPanel', () => ({ default: label('reservations panel') }))
 vi.mock('../../components/Packing/PackingListPanel', () => ({ default: label('packing list panel') }))
+vi.mock('../../components/Shopping/ShoppingListPanel', () => ({ default: label('shopping list panel') }))
 vi.mock('../../components/Todo/TodoListPanel', () => ({ default: label('todo list panel') }))
 vi.mock('../../components/Files/FileManager', () => ({ default: label('file manager') }))
 vi.mock('../../components/Budget/CostsPanel', () => ({ default: label('costs panel'), ExpenseModal: label('expense modal') }))
@@ -29,6 +30,7 @@ vi.mock('./TripJournalPanel', () => ({ default: label('trip journal panel') }))
 const cases: Array<[keyof typeof lazy, string]> = [
   ['ReservationsPanel', 'reservations panel'],
   ['PackingListPanel', 'packing list panel'],
+  ['ShoppingListPanel', 'shopping list panel'],
   ['TodoListPanel', 'todo list panel'],
   ['FileManager', 'file manager'],
   ['CostsPanel', 'costs panel'],

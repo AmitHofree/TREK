@@ -61,6 +61,7 @@ const HISTORY: Record<number, StoreSpec> = {
   16: { tripAddons: 'tripId' },
   17: { atlasSnapshot: 'part', userMutationQueue: 'id, status, createdAt, entity' },
   18: { accountSettings: 'key' },
+  19: { shoppingItems: 'id, trip_id' },
 };
 
 const HISTORY_VERSIONS = Object.keys(HISTORY)
@@ -168,6 +169,19 @@ function rowsAt(version: number): Record<string, Record<string, unknown>> {
     accountSettings: {
       key: 'account',
       settings: { map_provider: 'maplibre-gl', maplibre_style: 'https://tiles.openfreemap.org/styles/bright' },
+    },
+    shoppingItems: {
+      id: 81,
+      trip_id: 1,
+      name: 'Olive oil',
+      quantity: 1,
+      category: 'supermarket',
+      note: null,
+      checked: false,
+      budget_item_id: null,
+      sort_order: 0,
+      created_at: '2026-07-01 10:00:00',
+      updated_at: '2026-07-01 10:00:00',
     },
   };
   const tables = schemaAt(version);
@@ -473,6 +487,27 @@ const UPGRADE_CASES: Record<number, UpgradeCase> = {
       expect((await db.accountSettings.get('account'))?.settings).toEqual({ map_provider: 'maplibre-gl' });
       // The account queue from v17 is untouched by the new table.
       expect(await db.userMutationQueue.count()).toBe(1);
+    },
+  },
+  19: {
+    intent: 'adds shoppingItems indexed by trip_id without disturbing existing tables',
+    check: async (db) => {
+      expect(await db.shoppingItems.count()).toBe(0);
+      await db.shoppingItems.put({
+        id: 1,
+        trip_id: 1,
+        name: 'Coffee',
+        quantity: 2,
+        category: 'supermarket',
+        note: null,
+        checked: false,
+        budget_item_id: null,
+        sort_order: 0,
+        created_at: null,
+        updated_at: null,
+      });
+      expect(await db.shoppingItems.where('trip_id').equals(1).count()).toBe(1);
+      expect(await db.todoItems.count()).toBe(1);
     },
   },
 };

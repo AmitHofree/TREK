@@ -21,6 +21,7 @@ import type {
   Place,
   Reservation,
   Settings,
+  ShoppingItem,
   Tag,
   TodoItem,
   Trip,
@@ -385,6 +386,7 @@ export class TrekOfflineDb extends Dexie {
   places!: Table<Place, number>;
   packingItems!: Table<PackingItem, number>;
   todoItems!: Table<TodoItem, number>;
+  shoppingItems!: Table<ShoppingItem, number>;
   budgetItems!: Table<BudgetItem, number>;
   reservations!: Table<Reservation, number>;
   tripFiles!: Table<TripFile, number>;
@@ -533,6 +535,10 @@ export class TrekOfflineDb extends Dexie {
     // an offline cold start shows the user's map instead of the defaults. A new
     // table: nothing an install already holds is touched.
     this.version(18).stores({ accountSettings: 'key' });
+
+    // v19: trip-scoped shopping checklist items, indexed by trip_id so they
+    // read offline and drop with the trip.
+    this.version(19).stores({ shoppingItems: 'id, trip_id' });
   }
 }
 
@@ -640,7 +646,15 @@ export async function upsertAccommodations(items: Accommodation[]): Promise<void
 }
 
 type TripScopedTable =
-  'days' | 'places' | 'packingItems' | 'todoItems' | 'budgetItems' | 'reservations' | 'tripFiles' | 'accommodations';
+  | 'days'
+  | 'places'
+  | 'packingItems'
+  | 'todoItems'
+  | 'shoppingItems'
+  | 'budgetItems'
+  | 'reservations'
+  | 'tripFiles'
+  | 'accommodations';
 
 /**
  * Make one trip's rows in `table` match the server's list: put every row it
@@ -856,6 +870,7 @@ export async function clearTripData(tripId: number): Promise<void> {
       db.places,
       db.packingItems,
       db.todoItems,
+      db.shoppingItems,
       db.budgetItems,
       db.reservations,
       db.tripFiles,
@@ -883,6 +898,7 @@ export async function clearTripData(tripId: number): Promise<void> {
       await db.places.where('trip_id').equals(tripId).delete();
       await db.packingItems.where('trip_id').equals(tripId).delete();
       await db.todoItems.where('trip_id').equals(tripId).delete();
+      await db.shoppingItems.where('trip_id').equals(tripId).delete();
       await db.budgetItems.where('trip_id').equals(tripId).delete();
       await db.reservations.where('trip_id').equals(tripId).delete();
       await db.tripFiles.where('trip_id').equals(tripId).delete();

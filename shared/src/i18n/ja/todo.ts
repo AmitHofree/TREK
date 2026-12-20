@@ -3,6 +3,7 @@ import type { TranslationStrings } from '../types';
 const todo: TranslationStrings = {
   'todo.emptyFiltered': 'このフィルターに一致するタスクはありません',
   'todo.subtab.packing': '持ち物リスト',
+  'todo.subtab.shopping': '買い物リスト',
   'todo.subtab.todo': 'ToDo',
   'todo.completed': '完了',
   'todo.filter.all': 'すべて',

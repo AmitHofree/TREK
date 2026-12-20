@@ -7,6 +7,7 @@ const oauth: TranslationStrings = {
   'oauth.scope.group.atlas': 'Atlas',
   'oauth.scope.group.packing': 'Bagagli',
   'oauth.scope.group.todos': 'Attività',
+  'oauth.scope.group.shopping': 'Spesa',
   'oauth.scope.group.budget': 'Budget', // same-as-en
   'oauth.scope.group.reservations': 'Prenotazioni',
   'oauth.scope.group.collab': 'Collaborazione',
@@ -45,6 +46,12 @@ const oauth: TranslationStrings = {
   'oauth.scope.todos:read.description': 'Leggi attività del viaggio e assegnatari di categoria',
   'oauth.scope.todos:write.label': 'Gestisci liste attività',
   'oauth.scope.todos:write.description': 'Crea, aggiorna, spunta, elimina e riordina attività',
+  'oauth.scope.shopping:read.label': 'Visualizza liste della spesa',
+  'oauth.scope.shopping:read.description':
+    'Leggi articoli, quantità, categorie e stato della lista della spesa del viaggio',
+  'oauth.scope.shopping:write.label': 'Gestisci liste della spesa',
+  'oauth.scope.shopping:write.description':
+    'Aggiungi, modifica, spunta, elimina, riordina e svuota gli articoli della spesa',
   'oauth.scope.budget:read.label': 'Visualizza budget',
   'oauth.scope.budget:read.description': 'Leggi voci di budget e ripartizione delle spese',
   'oauth.scope.budget:write.label': 'Gestisci budget',

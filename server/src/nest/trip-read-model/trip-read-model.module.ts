@@ -8,6 +8,7 @@ import { FilesModule } from '../files/files.module';
 import { PackingModule } from '../packing/packing.module';
 import { PlacesModule } from '../places/places.module';
 import { ReservationsModule } from '../reservations/reservations.module';
+import { ShoppingModule } from '../shopping/shopping.module';
 import { TodoModule } from '../todo/todo.module';
 import { TripMembersModule } from '../trip-members/trip-members.module';
 import { TripReadModelService } from './trip-read-model.service';
@@ -33,6 +34,7 @@ import { Module } from '@nestjs/common';
     CollabModule,
     PlacesModule,
     TodoModule,
+    ShoppingModule,
     FilesModule,
     AddonsModule,
   ],

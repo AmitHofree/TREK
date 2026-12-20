@@ -3,6 +3,7 @@ import type { TranslationStrings } from '../types';
 const todo: TranslationStrings = {
   'todo.emptyFiltered': 'Ükski ülesanne ei vasta sellele filtrile',
   'todo.subtab.packing': 'Pakkimisnimekiri',
+  'todo.subtab.shopping': 'Ostunimekiri',
   'todo.subtab.todo': 'Ülesanded',
   'todo.completed': 'tehtud',
   'todo.filter.all': 'Kõik',

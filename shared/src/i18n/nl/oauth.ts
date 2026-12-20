@@ -7,6 +7,7 @@ const oauth: TranslationStrings = {
   'oauth.scope.group.atlas': 'Atlas',
   'oauth.scope.group.packing': 'Paklijst',
   'oauth.scope.group.todos': 'Taken',
+  'oauth.scope.group.shopping': 'Boodschappen',
   'oauth.scope.group.budget': 'Budget', // same-as-en
   'oauth.scope.group.reservations': 'Reserveringen',
   'oauth.scope.group.collab': 'Samenwerking',
@@ -46,6 +47,12 @@ const oauth: TranslationStrings = {
   'oauth.scope.todos:read.description': 'Reistaakitems en categorietoewijzingen lezen',
   'oauth.scope.todos:write.label': 'Takenlijsten beheren',
   'oauth.scope.todos:write.description': 'Taakitems aanmaken, bijwerken, omschakelen, verwijderen en herordenen',
+  'oauth.scope.shopping:read.label': 'Boodschappenlijsten bekijken',
+  'oauth.scope.shopping:read.description':
+    'Lees artikelen, aantallen, categorieën en status van de reisboodschappenlijst',
+  'oauth.scope.shopping:write.label': 'Boodschappenlijsten beheren',
+  'oauth.scope.shopping:write.description':
+    'Artikelen toevoegen, bijwerken, afvinken, verwijderen, herschikken en wissen',
   'oauth.scope.budget:read.label': 'Budget bekijken',
   'oauth.scope.budget:read.description': 'Budgetitems en kostenspecificatie lezen',
   'oauth.scope.budget:write.label': 'Budget beheren',

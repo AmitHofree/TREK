@@ -18,15 +18,15 @@ import { buildTrip } from './factories';
 export function buildTripActions(): Record<string, ReturnType<typeof vi.fn>> {
   const names = [
     'addCategory', 'addDayNote', 'addFile', 'addPackingContributor', 'addPackingItem',
-    'addPlace', 'addReservation', 'addTodoItem', 'appendDatedDay', 'assignPlaceToDay', 'clonePackingItem',
+    'addPlace', 'addReservation', 'addShoppingItem', 'addTodoItem', 'appendDatedDay', 'assignPlaceToDay', 'clearCheckedShoppingItems', 'clonePackingItem',
     'deleteBudgetItem', 'deleteDayNote', 'deleteFile', 'deletePackingItem', 'deletePlace',
-    'deleteDay', 'deletePlacesMany', 'deleteReservation', 'deleteTodoItem', 'insertDay', 'loadBudgetItems',
+    'deleteDay', 'deletePlacesMany', 'deleteReservation', 'deleteShoppingItem', 'deleteTodoItem', 'insertDay', 'loadBudgetItems',
     'loadFiles', 'loadReservations', 'loadTrip', 'moveAssignment', 'moveDayNote', 'ratePlace',
     'refreshDays', 'removeAssignment', 'removePackingContributor', 'reorderAssignments',
-    'reorderDays', 'setAssignments', 'setPackedCount', 'setPackingItemSharing', 'setSelectedDay',
-    'toggleBudgetMemberPaid', 'togglePackingItem', 'toggleReservationStatus', 'toggleTodoItem',
-    'updateDayNote', 'updateDayTitle', 'updatePackingItem', 'updatePlace', 'updatePlacesMany',
-    'updateReservation', 'updateReservationPositions', 'updateTodoItem', 'updateTrip', 'uploadPlaceImage',
+    'reorderDays', 'reorderShoppingItems', 'setAssignments', 'setPackedCount', 'setPackingItemSharing', 'setSelectedDay',
+    'toggleBudgetMemberPaid', 'togglePackingItem', 'toggleReservationStatus', 'toggleShoppingItem', 'toggleTodoItem',
+    'transferShoppingToBudget', 'updateDayNote', 'updateDayTitle', 'updatePackingItem', 'updatePlace', 'updatePlacesMany',
+    'updateReservation', 'updateReservationPositions', 'updateShoppingItem', 'updateTodoItem', 'updateTrip', 'uploadPlaceImage',
   ];
   const actions: Record<string, ReturnType<typeof vi.fn>> = {};
   for (const name of names) actions[name] = vi.fn(async () => undefined);
@@ -65,6 +65,7 @@ export function buildPlanner(overrides: Partial<TripPlanner> = {}): TripPlanner 
     storedAssignments: {},
     packingItems: [],
     todoItems: [],
+    shoppingItems: [],
     categories: [],
     reservations: [],
     budgetItems: [],

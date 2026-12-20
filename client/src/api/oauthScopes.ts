@@ -28,6 +28,8 @@ export const SCOPE_GROUPS: Record<string, ScopeKeys> = {
   'packing:write':       { labelKey: 'oauth.scope.packing:write.label',       descriptionKey: 'oauth.scope.packing:write.description',       groupKey: 'oauth.scope.group.packing' },
   'todos:read':          { labelKey: 'oauth.scope.todos:read.label',          descriptionKey: 'oauth.scope.todos:read.description',          groupKey: 'oauth.scope.group.todos' },
   'todos:write':         { labelKey: 'oauth.scope.todos:write.label',         descriptionKey: 'oauth.scope.todos:write.description',         groupKey: 'oauth.scope.group.todos' },
+  'shopping:read':       { labelKey: 'oauth.scope.shopping:read.label',       descriptionKey: 'oauth.scope.shopping:read.description',       groupKey: 'oauth.scope.group.shopping' },
+  'shopping:write':      { labelKey: 'oauth.scope.shopping:write.label',      descriptionKey: 'oauth.scope.shopping:write.description',      groupKey: 'oauth.scope.group.shopping' },
   'budget:read':         { labelKey: 'oauth.scope.budget:read.label',         descriptionKey: 'oauth.scope.budget:read.description',         groupKey: 'oauth.scope.group.budget' },
   'budget:write':        { labelKey: 'oauth.scope.budget:write.label',        descriptionKey: 'oauth.scope.budget:write.description',        groupKey: 'oauth.scope.group.budget' },
   'reservations:read':   { labelKey: 'oauth.scope.reservations:read.label',   descriptionKey: 'oauth.scope.reservations:read.description',   groupKey: 'oauth.scope.group.reservations' },

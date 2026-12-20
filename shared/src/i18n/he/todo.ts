@@ -3,6 +3,7 @@ import type { TranslationStrings } from '../types';
 const todo: TranslationStrings = {
   'todo.emptyFiltered': 'אין משימות שתואמות לסינון',
   'todo.subtab.packing': 'רשימת אריזה',
+  'todo.subtab.shopping': 'רשימת קניות',
   'todo.subtab.todo': 'משימות',
   'todo.completed': 'הושלמו',
   'todo.filter.all': 'הכל',

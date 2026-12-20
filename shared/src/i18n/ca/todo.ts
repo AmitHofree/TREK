@@ -2,6 +2,7 @@ import type { TranslationStrings } from '../types';
 
 const todo: TranslationStrings = {
   'todo.subtab.packing': "Llista d'equipatge",
+  'todo.subtab.shopping': 'Llista de la compra',
   'todo.subtab.todo': 'Pendents',
   'todo.completed': 'completat(s)',
   'todo.filter.all': 'Tot',

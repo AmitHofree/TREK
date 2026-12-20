@@ -8,6 +8,7 @@ import { lazyWithRetry } from '../../utils/lazyWithRetry'
 // too and both belong to the plan tab, so splitting it here would move nothing.
 export const ReservationsPanel = lazyWithRetry(() => import('../../components/Planner/ReservationsPanel'))
 export const PackingListPanel = lazyWithRetry(() => import('../../components/Packing/PackingListPanel'))
+export const ShoppingListPanel = lazyWithRetry(() => import('../../components/Shopping/ShoppingListPanel'))
 export const TodoListPanel = lazyWithRetry(() => import('../../components/Todo/TodoListPanel'))
 export const FileManager = lazyWithRetry(() => import('../../components/Files/FileManager'))
 export const CostsPanel = lazyWithRetry(() => import('../../components/Budget/CostsPanel'))

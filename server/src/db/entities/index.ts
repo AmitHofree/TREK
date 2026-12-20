@@ -128,6 +128,7 @@ import { SchoolHolidayPeriodsSchema } from './SchoolHolidayPeriods.entity';
 import { SchoolHolidayRegionsSchema } from './SchoolHolidayRegions.entity';
 import { SettingsSchema } from './Settings.entity';
 import { ShareTokensSchema } from './ShareTokens.entity';
+import { ShoppingItemsSchema } from './ShoppingItems.entity';
 import { StorageReclaimMarksSchema } from './StorageReclaimMarks.entity';
 import { StorageReleaseQueueSchema } from './StorageReleaseQueue.entity';
 import { TagsSchema } from './Tags.entity';
@@ -313,6 +314,7 @@ export const ALL_ENTITIES: readonly EntitySchema[] = [
   SchoolHolidayRegionsSchema,
   SettingsSchema,
   ShareTokensSchema,
+  ShoppingItemsSchema,
   StorageReclaimMarksSchema,
   StorageReleaseQueueSchema,
   TagsSchema,

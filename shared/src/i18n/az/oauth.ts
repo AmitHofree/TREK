@@ -7,6 +7,7 @@ const oauth: TranslationStrings = {
   'oauth.scope.group.atlas': 'Atlas',
   'oauth.scope.group.packing': 'Baqaj',
   'oauth.scope.group.todos': 'Tapşırıqlar',
+  'oauth.scope.group.shopping': 'Alış-veriş',
   'oauth.scope.group.budget': 'Büdcə',
   'oauth.scope.group.reservations': 'Rezervasiyalar',
   'oauth.scope.group.collab': 'Əməkdaşlıq',
@@ -51,6 +52,12 @@ const oauth: TranslationStrings = {
   'oauth.scope.todos:write.label': 'Tapşırıq siyahılarını idarə et',
   'oauth.scope.todos:write.description':
     'Tapşırıqlar yaratmaq, yeniləmək, vəziyyətini dəyişmək, silmək və yenidən sıralamaq',
+  'oauth.scope.shopping:read.label': 'Alış-veriş siyahılarına bax',
+  'oauth.scope.shopping:read.description':
+    'Səfər alış-veriş siyahısının elementlərini, sayını, kateqoriyalarını və statusunu oxu',
+  'oauth.scope.shopping:write.label': 'Alış-veriş siyahılarını idarə et',
+  'oauth.scope.shopping:write.description':
+    'Alış-veriş siyahısına element əlavə et, yenilə, işarələ, sil, sırala və təmizlə',
   'oauth.scope.budget:read.label': 'Büdcəyə bax',
   'oauth.scope.budget:read.description': 'Büdcə elementlərini və xərclərin bölgüsünü oxumaq',
   'oauth.scope.budget:write.label': 'Büdcəni idarə et',

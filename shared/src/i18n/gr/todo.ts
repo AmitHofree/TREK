@@ -3,6 +3,7 @@ import type { TranslationStrings } from '../types';
 const todo: TranslationStrings = {
   'todo.emptyFiltered': 'Καμία εργασία δεν ταιριάζει με αυτό το φίλτρο',
   'todo.subtab.packing': 'Λίστα Αποσκευών',
+  'todo.subtab.shopping': 'Λίστα αγορών',
   'todo.subtab.todo': 'Εργασίες',
   'todo.completed': 'ολοκληρώθηκαν',
   'todo.filter.all': 'Όλα',

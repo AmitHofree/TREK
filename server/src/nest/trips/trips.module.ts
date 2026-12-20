@@ -15,6 +15,7 @@ import { PlacesModule } from '../places/places.module';
 import { RealtimeModule } from '../realtime/realtime.module';
 import { ReservationsModule } from '../reservations/reservations.module';
 import { SettingsModule } from '../settings/settings.module';
+import { ShoppingModule } from '../shopping/shopping.module';
 import { buildStorageUploadOptions } from '../storage/storage-upload.factory';
 import { StorageModule } from '../storage/storage.module';
 import { StorageService } from '../storage/storage.service';
@@ -52,6 +53,7 @@ import { MulterModule } from '@nestjs/platform-express';
     StorageModule,
     McpSharedModule,
     TodoModule,
+    ShoppingModule,
     PackingModule,
     FilesModule,
     ReservationsModule,

@@ -3,6 +3,7 @@ import type { TranslationStrings } from '../types';
 const todo: TranslationStrings = {
   'todo.emptyFiltered': 'Žiadne úlohy nezodpovedajú tomuto filtru',
   'todo.subtab.packing': 'Baliaci zoznam',
+  'todo.subtab.shopping': 'Nákupný zoznam',
   'todo.subtab.todo': 'Úlohy',
   'todo.completed': 'dokončené',
   'todo.filter.all': 'Všetko',

@@ -174,6 +174,14 @@ export const TREK_WS_EVENTS = {
   // The list's new order, as packing:reordered carries it.
   'todo:reordered': { scope: 'trip', payload: z.object({ orderedIds: idList }) },
 
+  // ── Shopping ─────────────────────────────────────────────────────────────
+  'shopping:created': { scope: 'trip', payload: z.object({ item: entity }) },
+  'shopping:batch-created': { scope: 'trip', payload: z.object({ items: z.array(entity) }) },
+  'shopping:updated': { scope: 'trip', payload: z.object({ item: entity }) },
+  'shopping:deleted': { scope: 'trip', payload: z.object({ itemId: id }) },
+  'shopping:reordered': { scope: 'trip', payload: z.object({ orderedIds: idList }) },
+  'shopping:cleared': { scope: 'trip', payload: z.object({ deletedIds: idList }) },
+
   // ── Budget ───────────────────────────────────────────────────────────────
   'budget:created': { scope: 'trip', payload: z.object({ item: entity }) },
   'budget:updated': { scope: 'trip', payload: z.object({ item: entity }) },

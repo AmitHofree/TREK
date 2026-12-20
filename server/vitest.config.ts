@@ -230,6 +230,8 @@ export default defineConfig({
         'src/nest/system-notices/**/*.ts': { statements: 99, branches: 99, functions: 99, lines: 99 },
         'src/nest/tags/**/*.ts': { statements: 97, branches: 89, functions: 99, lines: 99 },
         'src/nest/todo/**/*.ts': { statements: 90, branches: 82, functions: 99, lines: 99 },
+        'src/nest/shopping/**/*.ts': { statements: 85, branches: 80, functions: 85, lines: 85 },
+        'src/nest/shopping-budget/**/*.ts': { statements: 85, branches: 80, functions: 85, lines: 85 },
         'src/nest/tokens/**/*.ts': { statements: 99, branches: 97, functions: 99, lines: 99 },
         'src/nest/tours/**/*.ts': { statements: 95, branches: 92, functions: 99, lines: 97 },
         'src/nest/transit/**/*.ts': { statements: 92, branches: 83, functions: 97, lines: 94 },

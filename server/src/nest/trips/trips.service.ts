@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/core';
 import { Trips, TripsCostsMode } from '../../db/entities/Trips.entity';
 import { Days } from '../../db/entities/Days.entity';
@@ -48,6 +48,7 @@ import { UnsplashService } from '../unsplash/unsplash.service';
 import { StorageReleaseService } from '../storage/storage-release.service';
 import { SettingsService } from '../settings/settings.service';
 import { TripAddonsService } from '../addons/trip-addons.service';
+import { ShoppingService } from '../shopping/shopping.service';
 import { TripCopySlot } from '../common/trip-copy.port';
 import { escapeLikePattern } from '../places/places.helpers';
 import { NotFoundError, ValidationError } from '../common/domain-errors';
@@ -117,6 +118,7 @@ export class TripsService {
     private readonly em: EntityManager,
     private readonly settings: SettingsService,
     private readonly tripAddons: TripAddonsService, // the owner's per-trip addon switches travel with a copy
+    @Optional() private readonly shopping?: ShoppingService,
   ) {}
 
   /** What other domains keep on a trip's places follows a copy: they register here (trip-copy.port.ts). */
@@ -937,6 +939,7 @@ export class TripsService {
           due_date: t.due_date, description: t.description, priority: t.priority,
         });
       }
+      if (this.shopping) await this.shopping.copyForTrip(sourceTripId, newTripId);
 
       // TP74 — Plan 3e Task 2, converted.
       const oldCategoryOrder = await this.budgetCategoryOrderRepo.listForTrip(sourceTripId);
