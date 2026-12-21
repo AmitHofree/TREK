@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': '編輯項目',
   'shopping.empty': '購物清單是空的，新增項目即可開始。',
   'shopping.emptyFilter': '沒有符合此篩選條件的項目。',
-  'shopping.filter.all': '全部',
-  'shopping.filter.open': '待購買',
-  'shopping.filter.done': '已購買',
   'shopping.filter.allCategories': '所有分類',
   'shopping.category.supermarket': '超市',
   'shopping.category.drinks': '飲品',
@@ -47,6 +44,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': '請輸入有效的正數金額',
   'shopping.expense.logged': '已新增至費用',
   'shopping.expense.error': '無法記錄支出',
+  'shopping.hideBought': '隱藏已購項目',
+  'shopping.categoryPlaceholder': '未分類（輸入以新增自訂分類）',
+  'shopping.expense.editTitle': '編輯購物支出',
+  'shopping.expense.updated': '支出已更新',
+  'shopping.expense.delete': '刪除支出',
+  'shopping.expense.deleted': '已從費用中移除此支出',
+  'shopping.expense.unlink': '取消關聯',
+  'shopping.expense.unlinked': '已取消與費用的關聯',
 };
 
 export default shopping;

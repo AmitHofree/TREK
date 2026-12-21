@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'Sửa món',
   'shopping.empty': 'Danh sách mua sắm đang trống. Hãy thêm món để bắt đầu.',
   'shopping.emptyFilter': 'Không có món nào khớp với bộ lọc này.',
-  'shopping.filter.all': 'Tất cả',
-  'shopping.filter.open': 'Cần mua',
-  'shopping.filter.done': 'Đã mua',
   'shopping.filter.allCategories': 'Tất cả danh mục',
   'shopping.category.supermarket': 'Siêu thị',
   'shopping.category.drinks': 'Đồ uống',
@@ -47,6 +44,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'Nhập số tiền dương hợp lệ',
   'shopping.expense.logged': 'Đã thêm chi phí',
   'shopping.expense.error': 'Không thể ghi chi phí',
+  'shopping.hideBought': 'Ẩn mục đã mua',
+  'shopping.categoryPlaceholder': 'Chưa phân loại (nhập để tự thêm)',
+  'shopping.expense.editTitle': 'Sửa chi phí mua sắm',
+  'shopping.expense.updated': 'Đã cập nhật chi phí',
+  'shopping.expense.delete': 'Xóa chi phí',
+  'shopping.expense.deleted': 'Đã xóa chi phí khỏi Chi tiêu',
+  'shopping.expense.unlink': 'Bỏ liên kết',
+  'shopping.expense.unlinked': 'Đã bỏ liên kết với Chi tiêu',
 };
 
 export default shopping;

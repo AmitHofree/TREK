@@ -148,6 +148,9 @@ export class ShoppingMcp {
       category: shoppingItemCategorySchema.nullable().optional().describe('Set to null to clear category'),
       note: shoppingItemNoteSchema.nullable().optional().describe('Set to null to clear note'),
       checked: shoppingCheckedSchema.optional().describe('True to mark bought/checked, false to uncheck'),
+      unlinkBudget: shoppingCheckedSchema
+        .optional()
+        .describe('Set true to unlink this item from its logged Costs expense (keeps the expense in Costs)'),
     },
     annotations: TOOL_ANNOTATIONS_WRITE,
     when: packingAddonOn,
@@ -162,6 +165,7 @@ export class ShoppingMcp {
       category,
       note,
       checked,
+      unlinkBudget,
     }: {
       tripId: number;
       itemId: number;
@@ -170,6 +174,7 @@ export class ShoppingMcp {
       category?: string | null;
       note?: string | null;
       checked?: boolean;
+      unlinkBudget?: boolean;
     },
     ctx: McpContext,
   ) {
@@ -178,7 +183,13 @@ export class ShoppingMcp {
     const bodyKeys: string[] = [];
     if (category !== undefined) bodyKeys.push('category');
     if (note !== undefined) bodyKeys.push('note');
-    const item = await this.shopping.updateItem(tripId, itemId, { name, quantity, category, note, checked }, bodyKeys);
+    if (unlinkBudget) bodyKeys.push('budget_item_id');
+    const item = await this.shopping.updateItem(
+      tripId,
+      itemId,
+      { name, quantity, category, note, checked, ...(unlinkBudget ? { budget_item_id: null } : {}) },
+      bodyKeys,
+    );
     if (!item) return errorResult('Shopping item not found.');
     this.guards.safeBroadcast(tripId, 'shopping:updated', { item });
     return ok({ item });

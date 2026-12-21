@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'Ubah barang',
   'shopping.empty': 'Daftar belanja Anda kosong. Tambahkan barang untuk mulai.',
   'shopping.emptyFilter': 'Tidak ada barang yang cocok dengan filter ini.',
-  'shopping.filter.all': 'Semua',
-  'shopping.filter.open': 'Belum dibeli',
-  'shopping.filter.done': 'Sudah dibeli',
   'shopping.filter.allCategories': 'Semua kategori',
   'shopping.category.supermarket': 'Swalayan',
   'shopping.category.drinks': 'Minuman',
@@ -47,6 +44,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'Masukkan jumlah positif yang valid',
   'shopping.expense.logged': 'Pengeluaran ditambahkan ke Biaya',
   'shopping.expense.error': 'Gagal mencatat pengeluaran',
+  'shopping.hideBought': 'Sembunyikan yang dibeli',
+  'shopping.categoryPlaceholder': 'Tanpa kategori (ketik untuk menambah sendiri)',
+  'shopping.expense.editTitle': 'Edit pengeluaran belanja',
+  'shopping.expense.updated': 'Pengeluaran diperbarui',
+  'shopping.expense.delete': 'Hapus pengeluaran',
+  'shopping.expense.deleted': 'Pengeluaran dihapus dari Biaya',
+  'shopping.expense.unlink': 'Putuskan tautan',
+  'shopping.expense.unlinked': 'Tautan dari Biaya diputuskan',
 };
 
 export default shopping;

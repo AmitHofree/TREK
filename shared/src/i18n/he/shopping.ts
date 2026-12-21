@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'עריכת פריט',
   'shopping.empty': 'רשימת הקניות ריקה. הוסף פריטים כדי להתחיל.',
   'shopping.emptyFilter': 'אין פריטים התואמים לסינון זה.',
-  'shopping.filter.all': 'הכל',
-  'shopping.filter.open': 'לקנות',
-  'shopping.filter.done': 'נקנו',
   'shopping.filter.allCategories': 'כל הקטגוריות',
   'shopping.category.supermarket': 'סופרמרקט',
   'shopping.category.drinks': 'שתייה',
@@ -51,6 +48,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'הזן סכום חיובי תקין',
   'shopping.expense.logged': 'ההוצאה נוספה לעלויות',
   'shopping.expense.error': 'לא ניתן לרשום את ההוצאה',
+  'shopping.hideBought': 'הסתר פריטים שנקנו',
+  'shopping.categoryPlaceholder': 'ללא קטגוריה (הקלד להוספת קטגוריה משלך)',
+  'shopping.expense.editTitle': 'עריכת הוצאת קניות',
+  'shopping.expense.updated': 'ההוצאה עודכנה',
+  'shopping.expense.delete': 'מחק הוצאה',
+  'shopping.expense.deleted': 'ההוצאה הוסרה מהעלויות',
+  'shopping.expense.unlink': 'נתק קישור',
+  'shopping.expense.unlinked': 'הקישור לעלויות נותק',
 };
 
 export default shopping;

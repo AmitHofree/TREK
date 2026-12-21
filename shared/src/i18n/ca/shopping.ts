@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'Editar article',
   'shopping.empty': 'La llista de la compra és buida. Afegeix articles per començar.',
   'shopping.emptyFilter': 'Cap article coincideix amb aquest filtre.',
-  'shopping.filter.all': 'Tots',
-  'shopping.filter.open': 'Per comprar',
-  'shopping.filter.done': 'Comprats',
   'shopping.filter.allCategories': 'Totes les categories',
   'shopping.category.supermarket': 'Supermercat',
   'shopping.category.drinks': 'Begudes',
@@ -49,6 +46,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'Introdueix un import positiu vàlid',
   'shopping.expense.logged': 'Despesa afegida a costos',
   'shopping.expense.error': 'No s’ha pogut registrar la despesa',
+  'shopping.hideBought': 'Amaga els comprats',
+  'shopping.categoryPlaceholder': 'Sense categoria (escriu per crear-ne una)',
+  'shopping.expense.editTitle': 'Edita la despesa de compres',
+  'shopping.expense.updated': 'Despesa actualitzada',
+  'shopping.expense.delete': 'Suprimeix la despesa',
+  'shopping.expense.deleted': 'Despesa eliminada dels Costos',
+  'shopping.expense.unlink': 'Desvincula',
+  'shopping.expense.unlinked': 'Desvinculat dels Costos',
 };
 
 export default shopping;

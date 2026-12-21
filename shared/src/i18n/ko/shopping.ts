@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': '항목 수정',
   'shopping.empty': '쇼핑 목록이 비어 있습니다. 항목을 추가해 시작하세요.',
   'shopping.emptyFilter': '이 필터와 일치하는 항목이 없습니다.',
-  'shopping.filter.all': '전체',
-  'shopping.filter.open': '구매 예정',
-  'shopping.filter.done': '구매 완료',
   'shopping.filter.allCategories': '모든 카테고리',
   'shopping.category.supermarket': '마트',
   'shopping.category.drinks': '음료',
@@ -47,6 +44,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': '유효한 양수 금액을 입력하세요',
   'shopping.expense.logged': '지출이 비용에 추가되었습니다',
   'shopping.expense.error': '지출을 기록할 수 없습니다',
+  'shopping.hideBought': '구매한 항목 숨기기',
+  'shopping.categoryPlaceholder': '미분류 (직접 입력해 추가)',
+  'shopping.expense.editTitle': '쇼핑 지출 편집',
+  'shopping.expense.updated': '지출이 업데이트되었습니다',
+  'shopping.expense.delete': '지출 삭제',
+  'shopping.expense.deleted': '비용에서 지출을 삭제했습니다',
+  'shopping.expense.unlink': '연결 해제',
+  'shopping.expense.unlinked': '비용 연결이 해제되었습니다',
 };
 
 export default shopping;

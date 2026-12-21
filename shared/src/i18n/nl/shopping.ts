@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'Artikel bewerken',
   'shopping.empty': 'Je boodschappenlijst is leeg. Voeg artikelen toe om te beginnen.',
   'shopping.emptyFilter': 'Geen artikelen komen overeen met dit filter.',
-  'shopping.filter.all': 'Alle',
-  'shopping.filter.open': 'Te kopen',
-  'shopping.filter.done': 'Gekocht',
   'shopping.filter.allCategories': 'Alle categorieën',
   'shopping.category.supermarket': 'Supermarkt',
   'shopping.category.drinks': 'Dranken',
@@ -49,6 +46,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'Voer een geldig positief bedrag in',
   'shopping.expense.logged': 'Uitgave toegevoegd aan kosten',
   'shopping.expense.error': 'Uitgave opslaan mislukt',
+  'shopping.hideBought': 'Gekochte verbergen',
+  'shopping.categoryPlaceholder': 'Zonder categorie (typ om toe te voegen)',
+  'shopping.expense.editTitle': 'Boodschappenuitgave bewerken',
+  'shopping.expense.updated': 'Uitgave bijgewerkt',
+  'shopping.expense.delete': 'Uitgave verwijderen',
+  'shopping.expense.deleted': 'Uitgave verwijderd uit Kosten',
+  'shopping.expense.unlink': 'Ontkoppelen',
+  'shopping.expense.unlinked': 'Ontkoppeld van Kosten',
 };
 
 export default shopping;

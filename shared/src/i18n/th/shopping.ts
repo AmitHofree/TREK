@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'แก้ไขรายการ',
   'shopping.empty': 'รายการซื้อของยังว่างอยู่ เพิ่มรายการเพื่อเริ่มต้น',
   'shopping.emptyFilter': 'ไม่มีรายการที่ตรงกับตัวกรองนี้',
-  'shopping.filter.all': 'ทั้งหมด',
-  'shopping.filter.open': 'ต้องซื้อ',
-  'shopping.filter.done': 'ซื้อแล้ว',
   'shopping.filter.allCategories': 'ทุกหมวดหมู่',
   'shopping.category.supermarket': 'ซูเปอร์มาร์เก็ต',
   'shopping.category.drinks': 'เครื่องดื่ม',
@@ -47,6 +44,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'กรุณาระบุจำนวนเงินที่เป็นบวก',
   'shopping.expense.logged': 'เพิ่มค่าใช้จ่ายแล้ว',
   'shopping.expense.error': 'ไม่สามารถบันทึกค่าใช้จ่ายได้',
+  'shopping.hideBought': 'ซ่อนรายการที่ซื้อแล้ว',
+  'shopping.categoryPlaceholder': 'ไม่มีหมวดหมู่ (พิมพ์เพื่อเพิ่มเอง)',
+  'shopping.expense.editTitle': 'แก้ไขค่าใช้จ่ายการซื้อของ',
+  'shopping.expense.updated': 'อัปเดตค่าใช้จ่ายแล้ว',
+  'shopping.expense.delete': 'ลบค่าใช้จ่าย',
+  'shopping.expense.deleted': 'ลบค่าใช้จ่ายออกจากค่าใช้จ่ายแล้ว',
+  'shopping.expense.unlink': 'ยกเลิกการเชื่อมโยง',
+  'shopping.expense.unlinked': 'ยกเลิกการเชื่อมโยงกับค่าใช้จ่ายแล้ว',
 };
 
 export default shopping;

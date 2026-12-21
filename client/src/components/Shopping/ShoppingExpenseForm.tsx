@@ -53,7 +53,9 @@ export function ShoppingExpenseForm({
 }: Readonly<ShoppingExpenseFormProps>) {
   const fields = (
     <div className="flex flex-col gap-3">
-      <p className="m-0 text-caption text-content-muted">{t('shopping.expense.subtitle', { count: itemCount })}</p>
+      {itemCount > 0 && (
+        <p className="m-0 text-caption text-content-muted">{t('shopping.expense.subtitle', { count: itemCount })}</p>
+      )}
 
       <label className="flex flex-col gap-1">
         <span className="text-caption font-medium text-content-secondary">{t('shopping.expense.titleLabel')}</span>

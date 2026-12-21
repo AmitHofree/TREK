@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'Редагувати товар',
   'shopping.empty': 'Список покупок порожній. Додайте товари, щоб почати.',
   'shopping.emptyFilter': 'Жоден товар не відповідає цьому фільтру.',
-  'shopping.filter.all': 'Усі',
-  'shopping.filter.open': 'Купити',
-  'shopping.filter.done': 'Куплено',
   'shopping.filter.allCategories': 'Усі категорії',
   'shopping.category.supermarket': 'Супермаркет',
   'shopping.category.drinks': 'Напої',
@@ -53,6 +50,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'Введіть коректну додатну суму',
   'shopping.expense.logged': 'Витрату додано до бюджету',
   'shopping.expense.error': 'Не вдалося зберегти витрату',
+  'shopping.hideBought': 'Сховати куплені',
+  'shopping.categoryPlaceholder': 'Без категорії (введіть власну)',
+  'shopping.expense.editTitle': 'Редагувати витрату на покупки',
+  'shopping.expense.updated': 'Витрату оновлено',
+  'shopping.expense.delete': 'Видалити витрату',
+  'shopping.expense.deleted': 'Витрату видалено з «Витрат»',
+  'shopping.expense.unlink': 'Відв’язати',
+  'shopping.expense.unlinked': 'Відв’язано від «Витрат»',
 };
 
 export default shopping;

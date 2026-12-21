@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'Modifica articolo',
   'shopping.empty': 'La lista della spesa è vuota. Aggiungi articoli per iniziare.',
   'shopping.emptyFilter': 'Nessun articolo corrisponde a questo filtro.',
-  'shopping.filter.all': 'Tutti',
-  'shopping.filter.open': 'Da comprare',
-  'shopping.filter.done': 'Acquistati',
   'shopping.filter.allCategories': 'Tutte le categorie',
   'shopping.category.supermarket': 'Supermercato',
   'shopping.category.drinks': 'Bevande',
@@ -49,6 +46,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'Inserisci un importo positivo valido',
   'shopping.expense.logged': 'Spesa aggiunta ai costi',
   'shopping.expense.error': 'Impossibile registrare la spesa',
+  'shopping.hideBought': 'Nascondi acquistati',
+  'shopping.categoryPlaceholder': 'Senza categoria (scrivi per crearne una)',
+  'shopping.expense.editTitle': 'Modifica spesa acquisti',
+  'shopping.expense.updated': 'Spesa aggiornata',
+  'shopping.expense.delete': 'Elimina spesa',
+  'shopping.expense.deleted': 'Spesa rimossa dai Costi',
+  'shopping.expense.unlink': 'Scollega',
+  'shopping.expense.unlinked': 'Scollegato dai Costi',
 };
 
 export default shopping;

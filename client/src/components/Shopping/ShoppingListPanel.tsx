@@ -1,8 +1,23 @@
-import { SHOPPING_PRESET_CATEGORIES } from '@trek/shared';
-import { Check, CheckCheck, ChevronDown, ChevronRight, Minus, Plus, Receipt, ShoppingCart, Trash2 } from 'lucide-react';
-import { useId } from 'react';
+import {
+  Check,
+  CheckCheck,
+  ChevronDown,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Minus,
+  MoreHorizontal,
+  Plus,
+  Receipt,
+  ShoppingCart,
+  Trash2,
+  Unlink,
+} from 'lucide-react';
+import { useId, useState } from 'react';
 import type { ShoppingItem, TripMember } from '../../types';
+import { PopoverItem } from '../Packing/PackingPopover';
 import { katColor } from '../Packing/packingListPanel.helpers';
+import { POPOVER } from '../Packing/packingPopoverStyles';
 import {
   DialogButton,
   DialogFooter,
@@ -14,7 +29,7 @@ import {
 } from '../shared/DialogShell';
 import EmptyState from '../shared/EmptyState';
 import { ShoppingExpenseForm } from './ShoppingExpenseForm';
-import { SHOPPING_FILTERS, shoppingCategoryLabel, shoppingFilterLabel } from './shoppingListModel';
+import { shoppingCategoryLabel } from './shoppingListModel';
 import { useShoppingList } from './useShoppingList';
 
 export interface ShoppingListPanelProps {
@@ -79,39 +94,38 @@ export default function ShoppingListPanel({
 
 function ShoppingToolbar({ s }: Readonly<{ s: ShoppingState }>) {
   const { t } = s;
+  const [menuOpen, setMenuOpen] = useState(false);
   const pct = s.counts.total > 0 ? Math.round((s.counts.checked / s.counts.total) * 100) : 0;
 
   return (
-    <div className="flex flex-none flex-wrap items-center gap-3 pt-2.5">
-      {/* Filter pill track — matches PackingViewTabs */}
-      <div className="inline-flex items-center gap-0.5 rounded-full bg-surface-tertiary p-[3px]">
-        {SHOPPING_FILTERS.map((f) => {
-          const active = s.filter === f;
-          const count = f === 'all' ? s.counts.total : f === 'open' ? s.counts.open : s.counts.checked;
-          return (
-            <button
-              key={f}
-              type="button"
-              onClick={() => s.setFilter(f)}
-              aria-pressed={active}
-              className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-caption font-semibold transition-all ${
-                active ? 'bg-content text-surface shadow-sm' : 'bg-transparent text-content-muted hover:text-content'
+    <div className="flex flex-none flex-wrap items-center gap-2.5 pt-2.5">
+      {/* Gentle non-destructive Hide bought toggle */}
+      {s.counts.total > 0 && (
+        <button
+          type="button"
+          onClick={s.toggleHideBought}
+          aria-pressed={s.hideBought}
+          className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-caption font-semibold transition-all ${
+            s.hideBought
+              ? 'bg-content text-surface shadow-sm'
+              : 'bg-surface-tertiary text-content-muted hover:text-content'
+          }`}
+        >
+          {s.hideBought ? <EyeOff size={13} /> : <Eye size={13} />}
+          <span>{t('shopping.hideBought')}</span>
+          {s.counts.checked > 0 && (
+            <span
+              className={`rounded-full px-1.5 text-caption font-bold tabular-nums ${
+                s.hideBought ? 'bg-surface text-content' : 'bg-surface-card text-content-faint'
               }`}
             >
-              {shoppingFilterLabel(f, t)}
-              <span
-                className={`rounded-full px-1.5 text-caption font-bold tabular-nums ${
-                  active ? 'bg-surface text-content' : 'bg-surface-card text-content-faint'
-                }`}
-              >
-                {count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              {s.counts.checked}
+            </span>
+          )}
+        </button>
+      )}
 
-      {/* Category filter pills */}
+      {/* Trip category filter pills */}
       {s.categories.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -150,7 +164,7 @@ function ShoppingToolbar({ s }: Readonly<{ s: ShoppingState }>) {
         </div>
       )}
 
-      {/* Right side: progress indicator + contextual Costs / Clear actions */}
+      {/* Right side: progress indicator + Costs log + overflow menu for Clear bought */}
       <div className="ms-auto flex flex-wrap items-center gap-2.5">
         {s.counts.total > 0 && (
           <div className="inline-flex items-center gap-2.5 text-caption tabular-nums text-content-muted">
@@ -182,23 +196,41 @@ function ShoppingToolbar({ s }: Readonly<{ s: ShoppingState }>) {
             className="bg-accent-soft inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-caption font-semibold text-accent hover:opacity-90"
           >
             <Receipt size={13} />
-            <span>
-              {t('shopping.logCheckedToCosts', {
-                count: s.unlinkedCheckedItems.length,
-              })}
-            </span>
+            <span>{t('shopping.logCheckedToCosts', { count: s.unlinkedCheckedItems.length })}</span>
           </button>
         )}
 
         {s.canEdit && s.counts.checked > 0 && (
-          <button
-            type="button"
-            onClick={() => void s.clearChecked()}
-            className="inline-flex items-center gap-1.5 rounded-full bg-surface-tertiary px-3 py-1 text-caption font-medium text-content-muted hover:bg-danger-soft hover:text-danger"
-          >
-            <Trash2 size={13} />
-            <span>{t('shopping.clearChecked')}</span>
-          </button>
+          <div className="relative flex">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-label={t('common.showMore')}
+              title={t('common.showMore')}
+              className="grid size-7 place-items-center rounded-full bg-surface-tertiary text-content-muted hover:text-content"
+            >
+              <MoreHorizontal size={14} strokeWidth={2.2} />
+            </button>
+            {menuOpen && <div role="presentation" className="fixed inset-0 z-50" onClick={() => setMenuOpen(false)} />}
+            <div
+              role="menu"
+              hidden={!menuOpen}
+              className="trek-menu-enter absolute end-0 top-full z-[var(--z-bar)] mt-1.5 w-[210px] origin-top-right"
+              style={POPOVER}
+            >
+              <PopoverItem
+                icon={<Trash2 size={13} />}
+                label={t('shopping.clearChecked')}
+                danger
+                onClick={() => {
+                  setMenuOpen(false);
+                  void s.clearChecked();
+                }}
+              />
+            </div>
+          </div>
         )}
       </div>
     </div>
@@ -265,6 +297,7 @@ function ShoppingCategoryCard({ group, s }: Readonly<{ group: ShoppingState['gro
 
 function ShoppingItemRow({ item, s }: Readonly<{ item: ShoppingItem; s: ShoppingState }>) {
   const { t } = s;
+  const linkedBudget = item.budget_item_id != null ? s.budgetById.get(item.budget_item_id) : undefined;
 
   return (
     <li className="flex items-center gap-2.5 px-3.5 py-2 hover:bg-surface-hover">
@@ -283,29 +316,38 @@ function ShoppingItemRow({ item, s }: Readonly<{ item: ShoppingItem; s: Shopping
         <Check size={12} strokeWidth={3} />
       </button>
 
-      <button
-        type="button"
-        onClick={() => s.canEdit && s.openEditModal(item)}
-        disabled={!s.canEdit}
-        className="min-w-0 flex-1 border-0 bg-transparent p-0 text-start font-[inherit] disabled:cursor-default"
-      >
+      <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span
-            className={`truncate text-body font-medium ${
+          <button
+            type="button"
+            onClick={() => s.canEdit && s.openEditModal(item)}
+            disabled={!s.canEdit}
+            className={`min-w-0 truncate border-0 bg-transparent p-0 text-start font-[inherit] text-body font-medium disabled:cursor-default ${
               item.checked ? 'text-content-faint line-through' : 'text-content'
             }`}
           >
             {item.name}
-          </span>
-          {item.budget_item_id != null && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-caption font-medium text-success">
-              <Receipt size={11} />
-              {t('shopping.inBudget')}
-            </span>
-          )}
+          </button>
+          {item.budget_item_id != null &&
+            (s.canLogExpense && linkedBudget ? (
+              <button
+                type="button"
+                onClick={() => s.openEditExpense(linkedBudget, item)}
+                title={t('shopping.expense.editTitle')}
+                className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-caption font-medium text-success hover:opacity-80"
+              >
+                <Receipt size={11} />
+                {t('shopping.inBudget')}
+              </button>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-caption font-medium text-success">
+                <Receipt size={11} />
+                {t('shopping.inBudget')}
+              </span>
+            ))}
         </div>
         {item.note && <p className="m-0 truncate text-caption text-content-muted">{item.note}</p>}
-      </button>
+      </div>
 
       {/* Quantity control */}
       {s.canEdit ? (
@@ -357,6 +399,8 @@ function ShoppingItemDialog({ s }: Readonly<{ s: ShoppingState }>) {
   const labelId = useId();
   const datalistId = useId();
   const isEditing = s.editingItem !== null;
+  const linkedBudget =
+    s.editingItem?.budget_item_id != null ? s.budgetById.get(s.editingItem.budget_item_id) : undefined;
 
   return (
     <DialogShell
@@ -435,11 +479,11 @@ function ShoppingItemDialog({ s }: Readonly<{ s: ShoppingState }>) {
               list={datalistId}
               value={s.formCategory}
               onChange={(e) => s.setFormCategory(e.target.value)}
-              placeholder={t('shopping.category.uncategorized')}
+              placeholder={t('shopping.categoryPlaceholder')}
               className="rounded-xl border border-edge bg-surface-input px-3 py-2 text-body text-content placeholder:text-content-faint focus:outline-none focus:ring-2 focus:ring-accent"
             />
             <datalist id={datalistId}>
-              {s.categoryChoices.map((cat) => (
+              {s.categories.map((cat) => (
                 <option key={cat} value={cat}>
                   {shoppingCategoryLabel(cat, t)}
                 </option>
@@ -448,25 +492,46 @@ function ShoppingItemDialog({ s }: Readonly<{ s: ShoppingState }>) {
           </label>
         </div>
 
-        {/* Preset category quick-pick chips */}
-        <div className="flex flex-wrap gap-1.5">
-          {SHOPPING_PRESET_CATEGORIES.map((cat) => {
-            const selected = s.formCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => s.setFormCategory(selected ? '' : cat)}
-                className={`rounded-full px-2.5 py-1 text-caption font-medium transition-colors ${
-                  selected ? 'bg-accent text-accent-text' : 'bg-surface-tertiary text-content-muted hover:text-content'
-                }`}
-              >
-                {shoppingCategoryLabel(cat, t)}
-              </button>
-            );
-          })}
-        </div>
+        {/* Uncategorized + existing categories in this trip */}
+        {s.categories.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              aria-pressed={s.formCategory.trim() === ''}
+              onClick={() => s.setFormCategory('')}
+              className={`rounded-full px-2.5 py-1 text-caption font-medium transition-colors ${
+                s.formCategory.trim() === ''
+                  ? 'bg-accent text-accent-text'
+                  : 'bg-surface-tertiary text-content-muted hover:text-content'
+              }`}
+            >
+              {t('shopping.category.uncategorized')}
+            </button>
+            {s.categories.map((cat) => {
+              const selected = s.formCategory.trim() === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => s.setFormCategory(selected ? '' : cat)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-medium transition-colors ${
+                    selected
+                      ? 'bg-accent text-accent-text'
+                      : 'bg-surface-tertiary text-content-muted hover:text-content'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ background: selected ? 'currentColor' : katColor(cat, s.categories) }}
+                  />
+                  {shoppingCategoryLabel(cat, t)}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <label className="flex flex-col gap-1">
           <span className="text-caption font-medium text-content-secondary">{t('shopping.noteLabel')}</span>
@@ -478,6 +543,49 @@ function ShoppingItemDialog({ s }: Readonly<{ s: ShoppingState }>) {
             className="rounded-xl border border-edge bg-surface-input px-3 py-2 text-body text-content placeholder:text-content-faint focus:outline-none focus:ring-2 focus:ring-accent"
           />
         </label>
+
+        {/* Linked Costs entry management */}
+        {s.editingItem && s.editingItem.budget_item_id != null && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-edge-faint bg-surface-secondary px-3 py-2.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <Receipt size={14} className="shrink-0 text-success" />
+              <span className="truncate text-caption font-medium text-content">
+                {linkedBudget
+                  ? `${linkedBudget.name} · ${linkedBudget.total_price}${linkedBudget.currency ? ` ${linkedBudget.currency}` : ''}`
+                  : t('shopping.inBudget')}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {s.canLogExpense && linkedBudget && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const source = s.editingItem;
+                    s.closeItemModal();
+                    s.openEditExpense(linkedBudget, source ?? undefined);
+                  }}
+                  className="rounded-lg bg-surface-card px-2.5 py-1 text-caption font-medium text-content ring-1 ring-edge-faint hover:bg-surface-hover"
+                >
+                  {t('common.edit')}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const target = s.editingItem;
+                  if (target) {
+                    s.closeItemModal();
+                    void s.unlinkItemFromExpense(target);
+                  }
+                }}
+                className="inline-flex items-center gap-1 rounded-lg bg-surface-card px-2.5 py-1 text-caption font-medium text-content-muted ring-1 ring-edge-faint hover:bg-danger-soft hover:text-danger"
+              >
+                <Unlink size={12} />
+                {t('shopping.expense.unlink')}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </DialogShell>
   );
@@ -486,10 +594,11 @@ function ShoppingItemDialog({ s }: Readonly<{ s: ShoppingState }>) {
 function ShoppingExpenseDialog({ s }: Readonly<{ s: ShoppingState }>) {
   const { t } = s;
   const labelId = useId();
+  const isEditing = s.editingBudgetItem !== null;
 
   return (
     <DialogShell
-      open={s.expenseItems !== null}
+      open={s.expenseModalOpen}
       onClose={s.closeExpense}
       labelledBy={labelId}
       width="narrow"
@@ -506,21 +615,42 @@ function ShoppingExpenseDialog({ s }: Readonly<{ s: ShoppingState }>) {
               <Receipt size={20} className="text-accent" />
             </DialogTile>
           }
-          title={t('shopping.expense.modalTitle')}
+          title={isEditing ? t('shopping.expense.editTitle') : t('shopping.expense.modalTitle')}
           onClose={s.closeExpense}
         />
       }
       footer={
         <DialogFooter>
+          {isEditing && (
+            <DialogButton
+              variant="danger"
+              icon={<Trash2 size={14} />}
+              disabled={s.expenseFormProps.submitting}
+              onClick={() => void s.deleteEditingExpense()}
+            >
+              {t('shopping.expense.delete')}
+            </DialogButton>
+          )}
+          {isEditing && s.expenseSourceItem && (
+            <DialogButton
+              icon={<Unlink size={14} />}
+              disabled={s.expenseFormProps.submitting}
+              onClick={() => {
+                if (s.expenseSourceItem) void s.unlinkItemFromExpense(s.expenseSourceItem);
+              }}
+            >
+              {t('shopping.expense.unlink')}
+            </DialogButton>
+          )}
           <FooterSpacer />
           <DialogButton onClick={s.closeExpense}>{t('common.cancel')}</DialogButton>
           <DialogButton type="submit" variant="primary" disabled={s.expenseFormProps.submitting}>
-            {t('shopping.expense.submit')}
+            {isEditing ? t('common.save') : t('shopping.expense.submit')}
           </DialogButton>
         </DialogFooter>
       }
     >
-      {s.expenseItems && <ShoppingExpenseForm {...s.expenseFormProps} hideActions />}
+      {s.expenseModalOpen && <ShoppingExpenseForm {...s.expenseFormProps} hideActions />}
     </DialogShell>
   );
 }

@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'Muuda eset',
   'shopping.empty': 'Ostunimekiri on tühi. Alustamiseks lisa esemeid.',
   'shopping.emptyFilter': 'Ükski ese ei vasta sellele filtrile.',
-  'shopping.filter.all': 'Kõik',
-  'shopping.filter.open': 'Osta',
-  'shopping.filter.done': 'Ostetud',
   'shopping.filter.allCategories': 'Kõik kategooriad',
   'shopping.category.supermarket': 'Toidupood',
   'shopping.category.drinks': 'Joogid',
@@ -49,6 +46,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'Sisesta kehtiv positiivne summa',
   'shopping.expense.logged': 'Kulu lisati kulude alla',
   'shopping.expense.error': 'Kulu ei saanud salvestada',
+  'shopping.hideBought': 'Peida ostetud',
+  'shopping.categoryPlaceholder': 'Kategooriata (kirjuta oma lisamiseks)',
+  'shopping.expense.editTitle': 'Muuda ostukulu',
+  'shopping.expense.updated': 'Kulu uuendatud',
+  'shopping.expense.delete': 'Kustuta kulu',
+  'shopping.expense.deleted': 'Kulu eemaldati kuludest',
+  'shopping.expense.unlink': 'Eemalda seos',
+  'shopping.expense.unlinked': 'Seos kuludega eemaldatud',
 };
 
 export default shopping;

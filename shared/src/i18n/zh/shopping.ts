@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': '编辑商品',
   'shopping.empty': '购物清单为空，添加商品即可开始。',
   'shopping.emptyFilter': '没有符合此筛选条件的商品。',
-  'shopping.filter.all': '全部',
-  'shopping.filter.open': '待购买',
-  'shopping.filter.done': '已购买',
   'shopping.filter.allCategories': '所有分类',
   'shopping.category.supermarket': '超市',
   'shopping.category.drinks': '饮品',
@@ -47,6 +44,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': '请输入有效的正数金额',
   'shopping.expense.logged': '已添加到费用',
   'shopping.expense.error': '无法记录支出',
+  'shopping.hideBought': '隐藏已购项',
+  'shopping.categoryPlaceholder': '未分类（输入以添加自定义分类）',
+  'shopping.expense.editTitle': '编辑购物支出',
+  'shopping.expense.updated': '支出已更新',
+  'shopping.expense.delete': '删除支出',
+  'shopping.expense.deleted': '已从费用中移除该支出',
+  'shopping.expense.unlink': '取消关联',
+  'shopping.expense.unlinked': '已取消与费用的关联',
 };
 
 export default shopping;

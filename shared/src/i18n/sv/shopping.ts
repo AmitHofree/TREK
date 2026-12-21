@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'Redigera vara',
   'shopping.empty': 'Din inköpslista är tom. Lägg till varor för att komma igång.',
   'shopping.emptyFilter': 'Inga varor matchar det här filtret.',
-  'shopping.filter.all': 'Alla',
-  'shopping.filter.open': 'Att köpa',
-  'shopping.filter.done': 'Köpta',
   'shopping.filter.allCategories': 'Alla kategorier',
   'shopping.category.supermarket': 'Mataffär',
   'shopping.category.drinks': 'Drycker',
@@ -49,6 +46,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'Ange ett giltigt positivt belopp',
   'shopping.expense.logged': 'Utgift tillagd i kostnader',
   'shopping.expense.error': 'Kunde inte spara utgiften',
+  'shopping.hideBought': 'Dölj köpta',
+  'shopping.categoryPlaceholder': 'Okategoriserad (skriv för att lägga till egen)',
+  'shopping.expense.editTitle': 'Redigera inköpsutgift',
+  'shopping.expense.updated': 'Utgift uppdaterad',
+  'shopping.expense.delete': 'Ta bort utgift',
+  'shopping.expense.deleted': 'Utgift borttagen från Kostnader',
+  'shopping.expense.unlink': 'Ta bort länk',
+  'shopping.expense.unlinked': 'Bortkopplad från Kostnader',
 };
 
 export default shopping;

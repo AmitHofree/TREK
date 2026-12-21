@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'Tétel szerkesztése',
   'shopping.empty': 'A bevásárlólistád üres. Adj hozzá tételeket a kezdéshez.',
   'shopping.emptyFilter': 'Egyik tétel sem felel meg a szűrőnek.',
-  'shopping.filter.all': 'Összes',
-  'shopping.filter.open': 'Megveendő',
-  'shopping.filter.done': 'Megvéve',
   'shopping.filter.allCategories': 'Minden kategória',
   'shopping.category.supermarket': 'Szupermarket',
   'shopping.category.drinks': 'Italok',
@@ -49,6 +46,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'Adj meg egy érvényes pozitív összeget',
   'shopping.expense.logged': 'Kiadás hozzáadva a költségekhez',
   'shopping.expense.error': 'Nem sikerült rögzíteni a kiadást',
+  'shopping.hideBought': 'Megvettek elrejtése',
+  'shopping.categoryPlaceholder': 'Kategória nélkül (írj be sajátot)',
+  'shopping.expense.editTitle': 'Vásárlási kiadás szerkesztése',
+  'shopping.expense.updated': 'Kiadás frissítve',
+  'shopping.expense.delete': 'Kiadás törlése',
+  'shopping.expense.deleted': 'Kiadás eltávolítva a Költségekből',
+  'shopping.expense.unlink': 'Leválasztás',
+  'shopping.expense.unlinked': 'Leválasztva a Költségekről',
 };
 
 export default shopping;

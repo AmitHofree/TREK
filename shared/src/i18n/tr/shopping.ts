@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'Ürünü düzenle',
   'shopping.empty': 'Alışveriş listeniz boş. Başlamak için ürün ekleyin.',
   'shopping.emptyFilter': 'Bu filtreyle eşleşen ürün yok.',
-  'shopping.filter.all': 'Tümü',
-  'shopping.filter.open': 'Alınacak',
-  'shopping.filter.done': 'Alındı',
   'shopping.filter.allCategories': 'Tüm kategoriler',
   'shopping.category.supermarket': 'Süpermarket',
   'shopping.category.drinks': 'İçecekler',
@@ -49,6 +46,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'Geçerli bir pozitif tutar girin',
   'shopping.expense.logged': 'Gider masraflara eklendi',
   'shopping.expense.error': 'Gider kaydedilemedi',
+  'shopping.hideBought': 'Alınanları gizle',
+  'shopping.categoryPlaceholder': 'Kategorisiz (kendi kategorini yaz)',
+  'shopping.expense.editTitle': 'Alışveriş harcamasını düzenle',
+  'shopping.expense.updated': 'Harcama güncellendi',
+  'shopping.expense.delete': 'Harcamayı sil',
+  'shopping.expense.deleted': 'Harcama Maliyetlerden kaldırıldı',
+  'shopping.expense.unlink': 'Bağlantıyı kaldır',
+  'shopping.expense.unlinked': 'Maliyetler bağlantısı kaldırıldı',
 };
 
 export default shopping;

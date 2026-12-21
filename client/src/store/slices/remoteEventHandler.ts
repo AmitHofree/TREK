@@ -233,8 +233,11 @@ export const DEXIE_WRITERS: Partial<Record<TrekWsTripEventName, DexieWriter>> = 
   // ── Budget ───────────────────────────────────────────────────────────────
   'budget:created': putBudgetItem,
   'budget:updated': putBudgetItem,
-  'budget:deleted': async payload => {
-    await offlineDb.budgetItems.delete(payload.itemId as number)
+  'budget:deleted': async (payload, state) => {
+    const budgetId = payload.itemId as number
+    await offlineDb.budgetItems.delete(budgetId)
+    const unlinked = state.shoppingItems.filter(i => i.budget_item_id === null)
+    if (unlinked.length > 0) await offlineDb.shoppingItems.bulkPut(unlinked)
   },
   'budget:members-updated': putCanonicalBudgetItem,
   'budget:member-paid-updated': putCanonicalBudgetItem,
@@ -591,6 +594,13 @@ export const STATE_APPLIERS: Partial<Record<TrekWsTripEventName, StateApplier>> 
   }),
   'budget:deleted': (payload, state) => ({
     budgetItems: state.budgetItems.filter(i => i.id !== payload.itemId),
+    ...(state.shoppingItems.some(i => i.budget_item_id === payload.itemId)
+      ? {
+          shoppingItems: state.shoppingItems.map(i =>
+            i.budget_item_id === payload.itemId ? { ...i, budget_item_id: null } : i
+          ),
+        }
+      : {}),
   }),
   'budget:members-updated': (payload, state) => ({
     budgetItems: state.budgetItems.map(i =>

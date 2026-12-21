@@ -5,6 +5,7 @@ import { resetAllStores, seedStore } from '../../../tests/helpers/store';
 import { useAuthStore } from '../../store/authStore';
 import { useTripAddonsStore } from '../../store/tripAddonsStore';
 import { useTripStore } from '../../store/tripStore';
+import type { BudgetItem } from '../../types';
 import ShoppingListPanel from './ShoppingListPanel';
 
 function buildItem(overrides: Partial<ShoppingItem> = {}): ShoppingItem {
@@ -36,52 +37,58 @@ beforeEach(() => {
 });
 
 describe('ShoppingListPanel', () => {
-  it('renders EmptyState and opens the Add Item modal from addItemSignal', async () => {
-    const addSpy = vi.fn(async () => buildItem({ id: 5, name: 'Baguette', category: 'bakery', quantity: 2 }));
+  it('renders EmptyState and adds an item with a custom category via modal', async () => {
+    const addSpy = vi.fn(async () => buildItem({ id: 5, name: 'Headlamp', category: 'Camping gear', quantity: 1 }));
     useTripStore.setState({ addShoppingItem: addSpy });
 
     const { rerender } = render(<ShoppingListPanel tripId={10} items={[]} addItemSignal={0} />);
     expect(screen.getByText('Your shopping list is empty. Add items to get started.')).toBeInTheDocument();
 
-    // Header bar's Add button increments addItemSignal and opens DialogShell
     rerender(<ShoppingListPanel tripId={10} items={[]} addItemSignal={1} />);
     const dialog = await screen.findByRole('dialog');
-    const nameInput = screen.getByPlaceholderText('Add an item to buy…');
-    fireEvent.change(nameInput, { target: { value: 'Baguette' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Bakery' }));
+    fireEvent.change(screen.getByPlaceholderText('Add an item to buy…'), { target: { value: 'Headlamp' } });
+    fireEvent.change(screen.getByPlaceholderText('Uncategorized (type to add your own)'), {
+      target: { value: 'Camping gear' },
+    });
     const submitBtn = Array.from(dialog.querySelectorAll('button')).find((b) => b.getAttribute('type') === 'submit');
     expect(submitBtn).toBeDefined();
     if (submitBtn) fireEvent.click(submitBtn);
 
     await waitFor(() => {
       expect(addSpy).toHaveBeenCalledWith(10, {
-        name: 'Baguette',
+        name: 'Headlamp',
         quantity: 1,
-        category: 'bakery',
+        category: 'Camping gear',
         note: null,
       });
     });
   });
 
-  it('groups items in category cards, steps quantity, edits in modal, and opens expense modal', async () => {
-    const toggleSpy = vi.fn(async () => undefined);
-    const updateSpy = vi.fn(async () => buildItem({ quantity: 3 }));
-    const transferSpy = vi.fn(async () => ({
-      budgetItem: { id: 9, trip_id: 10, name: 'Olive oil', category: 'groceries', total_price: 12 },
-      items: [buildItem({ checked: true, budget_item_id: 9 })],
-    }));
+  it('supports Hide bought toggle and editing/rescinding a logged Costs expense', async () => {
+    const updateBudgetSpy = vi.fn(
+      async () => ({ id: 9, trip_id: 10, name: 'Olive oil', category: 'groceries', total_price: 15 }) as BudgetItem
+    );
+    const deleteBudgetSpy = vi.fn(async () => undefined);
+    const updateShoppingSpy = vi.fn(async () => buildItem({ id: 1, checked: true, budget_item_id: null }));
+    const linkedBudget: BudgetItem = {
+      id: 9,
+      trip_id: 10,
+      name: 'Olive oil',
+      category: 'groceries',
+      total_price: 12.5,
+      currency: 'EUR',
+      sort_order: 0,
+    };
+
     useTripStore.setState({
-      toggleShoppingItem: toggleSpy,
-      updateShoppingItem: updateSpy,
-      transferShoppingToBudget: transferSpy as unknown as typeof useTripStore.getState extends () => infer S
-        ? S extends { transferShoppingToBudget: infer F }
-          ? F
-          : never
-        : never,
+      budgetItems: [linkedBudget],
+      updateBudgetItem: updateBudgetSpy,
+      deleteBudgetItem: deleteBudgetSpy,
+      updateShoppingItem: updateShoppingSpy,
     });
 
     const items = [
-      buildItem({ id: 1, name: 'Olive oil', quantity: 2, checked: true }),
+      buildItem({ id: 1, name: 'Olive oil', quantity: 2, checked: true, budget_item_id: 9 }),
       buildItem({ id: 2, name: 'Water', quantity: 4, category: 'drinks', checked: false }),
     ];
 
@@ -89,16 +96,16 @@ describe('ShoppingListPanel', () => {
     expect(screen.getByText('Olive oil')).toBeInTheDocument();
     expect(screen.getByText('Water')).toBeInTheDocument();
 
-    fireEvent.click(screen.getAllByLabelText('Increase quantity')[0]);
-    await waitFor(() => expect(updateSpy).toHaveBeenCalled());
+    // Clicking "In Costs" opens Edit shopping expense modal with Delete expense & Unlink
+    fireEvent.click(screen.getByRole('button', { name: 'In Costs' }));
+    expect(await screen.findByText('Edit shopping expense')).toBeInTheDocument();
 
-    // Clicking an item opens the edit modal
-    fireEvent.click(screen.getByText('Olive oil'));
-    expect(await screen.findByText('Edit item')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete expense' }));
+    await waitFor(() => expect(deleteBudgetSpy).toHaveBeenCalledWith(10, 9));
 
-    // Log checked item to Costs opens DialogShell
-    fireEvent.click(screen.getByRole('button', { name: /Log 1 item to Costs/i }));
-    expect(await screen.findByText('Log shopping expense')).toBeInTheDocument();
+    // Toggle Hide bought hides bought items without deleting them
+    fireEvent.click(screen.getByRole('button', { name: /Hide bought/i }));
+    expect(screen.queryByText('Olive oil')).not.toBeInTheDocument();
+    expect(screen.getByText('Water')).toBeInTheDocument();
   });
 });

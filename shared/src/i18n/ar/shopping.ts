@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'تعديل العنصر',
   'shopping.empty': 'قائمة التسوق فارغة. أضف عناصر للبدء.',
   'shopping.emptyFilter': 'لا توجد عناصر تطابق هذا الفلتر.',
-  'shopping.filter.all': 'الكل',
-  'shopping.filter.open': 'للشراء',
-  'shopping.filter.done': 'تم الشراء',
   'shopping.filter.allCategories': 'كل الفئات',
   'shopping.category.supermarket': 'سوبرماركت',
   'shopping.category.drinks': 'مشروبات',
@@ -57,6 +54,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'أدخل مبلغاً موجباً صالحاً',
   'shopping.expense.logged': 'تمت إضافة المصروف إلى التكاليف',
   'shopping.expense.error': 'تعذر تسجيل المصروف',
+  'shopping.hideBought': 'إخفاء المشتراة',
+  'shopping.categoryPlaceholder': 'بدون فئة (اكتب لإضافة فئتك)',
+  'shopping.expense.editTitle': 'تعديل مصروف التسوق',
+  'shopping.expense.updated': 'تم تحديث المصروف',
+  'shopping.expense.delete': 'حذف المصروف',
+  'shopping.expense.deleted': 'تمت إزالة المصروف من التكاليف',
+  'shopping.expense.unlink': 'إلغاء الربط',
+  'shopping.expense.unlinked': 'تم إلغاء الربط بالتكاليف',
 };
 
 export default shopping;

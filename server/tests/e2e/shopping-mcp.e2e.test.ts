@@ -300,6 +300,14 @@ describe('Shopping list REST API & MCP end-to-end', () => {
         expect(logged.data.budgetItem).toMatchObject({ name: 'Sunscreen', category: 'health', total_price: 12.9 });
       }
 
+      // Unlink shopping item from logged expense via MCP (keeps expense in Costs)
+      const unlinked = await callToolJson(client, 'update_shopping_item', {
+        tripId: trip.id,
+        itemId: sunscreen.id,
+        unlinkBudget: true,
+      });
+      expect(unlinked.ok && (unlinked.data.item as { budget_item_id: number | null }).budget_item_id).toBeNull();
+
       // Resource read
       const res = await client.readResource({ uri: `trek://trips/${trip.id}/shopping` });
       const parsed = JSON.parse((res.contents[0] as { text: string }).text) as Array<{ name: string }>;

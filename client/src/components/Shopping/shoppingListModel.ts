@@ -5,9 +5,6 @@ import {
   type ShoppingPresetCategory,
 } from '@trek/shared';
 
-export const SHOPPING_FILTERS = ['all', 'open', 'done'] as const;
-export type ShoppingFilter = (typeof SHOPPING_FILTERS)[number];
-
 const PRESET_SET = new Set<string>(SHOPPING_PRESET_CATEGORIES);
 const PRESET_RANK = new Map<string, number>(SHOPPING_PRESET_CATEGORIES.map((c, idx) => [c, idx]));
 
@@ -39,11 +36,15 @@ export function shoppingCounts(items: ShoppingItem[]): ShoppingCounts {
   };
 }
 
+/**
+ * Distinct non-empty categories present on the list, sorted alphabetically
+ * (presets stay stably ordered if present).
+ */
 export function shoppingCategories(items: ShoppingItem[]): string[] {
   const seen = new Set<string>();
   for (const item of items) {
-    const cat = item.category?.trim();
-    if (cat) seen.add(cat);
+    const trimmed = item.category?.trim();
+    if (trimmed) seen.add(trimmed);
   }
   return [...seen].sort((a, b) => {
     const ra = PRESET_RANK.get(a);
@@ -60,54 +61,57 @@ export interface ShoppingCategoryGroup {
   items: ShoppingItem[];
 }
 
+/**
+ * Filters shopping items by Hide-bought toggle and optional category, then
+ * groups by category with unchecked items first inside each group.
+ */
 export function groupShoppingItems(
   items: ShoppingItem[],
-  filter: ShoppingFilter,
+  hideBought: boolean,
   categoryFilter: string | null
 ): ShoppingCategoryGroup[] {
   const filtered = items.filter((item) => {
-    if (filter === 'open' && item.checked) return false;
-    if (filter === 'done' && !item.checked) return false;
-    if (categoryFilter !== null && (item.category ?? '') !== categoryFilter) return false;
+    if (hideBought && item.checked) return false;
+    if (categoryFilter !== null && (item.category?.trim() || null) !== categoryFilter) return false;
     return true;
   });
 
-  const sorted = [...filtered].sort((a, b) => {
-    if (a.checked !== b.checked) return a.checked ? 1 : -1;
-    if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
-    return a.id - b.id;
-  });
-
   const byCategory = new Map<string | null, ShoppingItem[]>();
-  for (const item of sorted) {
-    const key = item.category?.trim() ? item.category.trim() : null;
-    const bucket = byCategory.get(key);
-    if (bucket) bucket.push(item);
+  for (const item of filtered) {
+    const key = item.category?.trim() || null;
+    const list = byCategory.get(key);
+    if (list) list.push(item);
     else byCategory.set(key, [item]);
   }
 
-  return [...byCategory.entries()]
-    .sort(([a], [b]) => {
-      if (a === null && b === null) return 0;
-      if (a === null) return 1;
-      if (b === null) return -1;
-      const ra = PRESET_RANK.get(a);
-      const rb = PRESET_RANK.get(b);
-      if (ra !== undefined && rb !== undefined) return ra - rb;
-      if (ra !== undefined) return -1;
-      if (rb !== undefined) return 1;
-      return a.localeCompare(b);
-    })
-    .map(([category, groupItems]) => ({ category, items: groupItems }));
+  const keys = [...byCategory.keys()].sort((a, b) => {
+    if (a === null && b === null) return 0;
+    if (a === null) return 1;
+    if (b === null) return -1;
+    const ra = PRESET_RANK.get(a);
+    const rb = PRESET_RANK.get(b);
+    if (ra !== undefined && rb !== undefined) return ra - rb;
+    if (ra !== undefined) return -1;
+    if (rb !== undefined) return 1;
+    return a.localeCompare(b);
+  });
+
+  return keys.map((category) => {
+    const groupItems = [...(byCategory.get(category) ?? [])].sort((a, b) => {
+      if (a.checked !== b.checked) return a.checked ? 1 : -1;
+      if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+      return a.id - b.id;
+    });
+    return { category, items: groupItems };
+  });
 }
 
 export function defaultCostCategoryForItems(items: ShoppingItem[]): CostCategory {
-  const cats = new Set(items.map((i) => (i.category || '').toLowerCase()));
-  if (cats.size === 1) {
-    const only = [...cats][0];
+  const categories = new Set(items.map((i) => (i.category || '').toLowerCase()));
+  if (categories.size === 1) {
+    const only = [...categories][0];
     if (only === 'souvenirs') return 'shopping';
     if (only === 'drugstore') return 'health';
-    if (only === 'supermarket' || only === 'drinks' || only === 'bakery') return 'groceries';
   }
   return 'groceries';
 }
@@ -129,12 +133,6 @@ export function todayIsoDate(): string {
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
-}
-
-export function shoppingFilterLabel(filter: ShoppingFilter, t: (key: string) => string): string {
-  if (filter === 'open') return t('shopping.filter.open');
-  if (filter === 'done') return t('shopping.filter.done');
-  return t('shopping.filter.all');
 }
 
 export function shoppingCategoryLabel(category: string | null, t: (key: string) => string): string {

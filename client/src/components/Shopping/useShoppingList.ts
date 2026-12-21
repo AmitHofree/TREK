@@ -1,4 +1,4 @@
-import { SHOPPING_PRESET_CATEGORIES, type CostCategory, type ShoppingItem } from '@trek/shared';
+import { COST_CATEGORIES, type CostCategory, type ShoppingItem } from '@trek/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNetworkMode } from '../../hooks/useNetworkMode';
 import { useTranslation } from '../../i18n';
@@ -6,7 +6,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useCanDo } from '../../store/permissionsStore';
 import { useTripAddonEnabled } from '../../store/tripAddonsStore';
 import { useTripStore } from '../../store/tripStore';
-import type { TripMember } from '../../types';
+import type { BudgetItem, TripMember } from '../../types';
 import { useToast } from '../shared/Toast';
 import {
   defaultCostCategoryForItems,
@@ -15,7 +15,6 @@ import {
   shoppingCategories,
   shoppingCounts,
   todayIsoDate,
-  type ShoppingFilter,
 } from './shoppingListModel';
 
 export interface UseShoppingListOptions {
@@ -24,6 +23,12 @@ export interface UseShoppingListOptions {
   tripMembers?: TripMember[];
   /** Incremented by the Lists header bar's primary Add button to open the item modal. */
   addItemSignal?: number;
+}
+
+const COST_CATEGORY_SET = new Set<string>(COST_CATEGORIES);
+
+function toCostCategory(value: string | undefined): CostCategory {
+  return value && COST_CATEGORY_SET.has(value) ? (value as CostCategory) : 'groceries';
 }
 
 function useShoppingItemModal(
@@ -153,6 +158,139 @@ function useShoppingItemModal(
   };
 }
 
+function useExpenseFormFields(tripCurrency: string, currentUserId: number | null) {
+  const [name, setName] = useState('');
+  const [amount, setAmount] = useState('');
+  const [currency, setCurrency] = useState(tripCurrency);
+  const [category, setCategory] = useState<CostCategory>('groceries');
+  const [date, setDate] = useState(todayIsoDate);
+  const [payerId, setPayerId] = useState<number | null>(currentUserId);
+  const [memberIds, setMemberIds] = useState<number[]>([]);
+
+  const toggleMember = useCallback((userId: number) => {
+    setMemberIds((prev) => (prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]));
+  }, []);
+
+  return {
+    name,
+    setName,
+    amount,
+    setAmount,
+    currency,
+    setCurrency,
+    category,
+    setCategory,
+    date,
+    setDate,
+    payerId,
+    setPayerId,
+    memberIds,
+    setMemberIds,
+    toggleMember,
+  };
+}
+
+function useExpenseMutations(opts: {
+  tripId: number;
+  editingBudgetItem: BudgetItem | null;
+  expenseItems: ShoppingItem[] | null;
+  expenseSourceItem: ShoppingItem | null;
+  fields: ReturnType<typeof useExpenseFormFields>;
+  closeExpense: () => void;
+  t: ReturnType<typeof useTranslation>['t'];
+  toast: ReturnType<typeof useToast>;
+}) {
+  const { tripId, editingBudgetItem, expenseItems, expenseSourceItem, fields, closeExpense, t, toast } = opts;
+  const transferShoppingToBudget = useTripStore((s) => s.transferShoppingToBudget);
+  const updateBudgetItem = useTripStore((s) => s.updateBudgetItem);
+  const deleteBudgetItem = useTripStore((s) => s.deleteBudgetItem);
+  const updateShoppingItem = useTripStore((s) => s.updateShoppingItem);
+  const [submitting, setSubmitting] = useState(false);
+
+  const submitExpense = useCallback(async () => {
+    if (submitting || (!editingBudgetItem && (!expenseItems || expenseItems.length === 0))) return;
+    const parsedAmount = Number.parseFloat(fields.amount.replace(',', '.'));
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      toast.error(t('shopping.expense.invalidAmount'));
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const currency = fields.currency.trim().toUpperCase() || undefined;
+      if (editingBudgetItem) {
+        await updateBudgetItem(tripId, editingBudgetItem.id, {
+          name: fields.name.trim() || editingBudgetItem.name,
+          total_price: parsedAmount,
+          currency: currency ?? null,
+          category: fields.category,
+          expense_date: fields.date || null,
+          payers: fields.payerId ? [{ user_id: fields.payerId, amount: parsedAmount }] : undefined,
+          member_ids: fields.memberIds.length > 0 ? fields.memberIds : undefined,
+        });
+        toast.success(t('shopping.expense.updated'));
+      } else if (expenseItems) {
+        await transferShoppingToBudget(tripId, {
+          item_ids: expenseItems.map((i) => i.id),
+          name: fields.name.trim() || undefined,
+          total_price: parsedAmount,
+          currency,
+          category: fields.category,
+          expense_date: fields.date || null,
+          payer_id: fields.payerId ?? undefined,
+          member_ids: fields.memberIds.length > 0 ? fields.memberIds : undefined,
+        });
+        toast.success(t('shopping.expense.logged'));
+      }
+      closeExpense();
+    } catch {
+      toast.error(t('shopping.expense.error'));
+    } finally {
+      setSubmitting(false);
+    }
+  }, [
+    submitting,
+    editingBudgetItem,
+    expenseItems,
+    fields,
+    updateBudgetItem,
+    transferShoppingToBudget,
+    tripId,
+    closeExpense,
+    toast,
+    t,
+  ]);
+
+  const deleteEditingExpense = useCallback(async () => {
+    if (!editingBudgetItem || submitting) return;
+    setSubmitting(true);
+    try {
+      await deleteBudgetItem(tripId, editingBudgetItem.id);
+      toast.success(t('shopping.expense.deleted'));
+      closeExpense();
+    } catch {
+      toast.error(t('shopping.expense.error'));
+    } finally {
+      setSubmitting(false);
+    }
+  }, [editingBudgetItem, submitting, deleteBudgetItem, tripId, closeExpense, toast, t]);
+
+  const unlinkItemFromExpense = useCallback(
+    async (item: ShoppingItem) => {
+      if (item.budget_item_id == null) return;
+      try {
+        await updateShoppingItem(tripId, item.id, { budget_item_id: null });
+        toast.success(t('shopping.expense.unlinked'));
+        if (expenseSourceItem?.id === item.id) closeExpense();
+      } catch {
+        toast.error(t('shopping.error.update'));
+      }
+    },
+    [tripId, updateShoppingItem, expenseSourceItem, closeExpense, toast, t]
+  );
+
+  return { submitting, submitExpense, deleteEditingExpense, unlinkItemFromExpense };
+}
+
 function useShoppingExpense(opts: {
   tripId: number;
   canLogExpense: boolean;
@@ -163,108 +301,99 @@ function useShoppingExpense(opts: {
   toast: ReturnType<typeof useToast>;
 }) {
   const { tripId, canLogExpense, tripCurrency, currentUserId, tripMembers, t, toast } = opts;
-  const transferShoppingToBudget = useTripStore((s) => s.transferShoppingToBudget);
   const [expenseItems, setExpenseItems] = useState<ShoppingItem[] | null>(null);
-  const [expenseName, setExpenseName] = useState('');
-  const [expenseAmount, setExpenseAmount] = useState('');
-  const [expenseCurrency, setExpenseCurrency] = useState(tripCurrency);
-  const [expenseCategory, setExpenseCategory] = useState<CostCategory>('groceries');
-  const [expenseDate, setExpenseDate] = useState(todayIsoDate);
-  const [expensePayerId, setExpensePayerId] = useState<number | null>(currentUserId);
-  const [expenseMemberIds, setExpenseMemberIds] = useState<number[]>([]);
-  const [submittingExpense, setSubmittingExpense] = useState(false);
+  const [editingBudgetItem, setEditingBudgetItem] = useState<BudgetItem | null>(null);
+  const [expenseSourceItem, setExpenseSourceItem] = useState<ShoppingItem | null>(null);
+  const fields = useExpenseFormFields(tripCurrency, currentUserId);
 
   const openExpenseForItems = useCallback(
     (targetItems: ShoppingItem[]) => {
       const valid = targetItems.filter((i) => i.id > 0);
       if (valid.length === 0 || !canLogExpense) return;
-      const memberIds = tripMembers.map((m) => m.id);
+      const allIds = tripMembers.map((m) => m.id);
       const defaultPayer =
-        currentUserId && (memberIds.length === 0 || memberIds.includes(currentUserId))
-          ? currentUserId
-          : (memberIds[0] ?? null);
+        currentUserId && (allIds.length === 0 || allIds.includes(currentUserId)) ? currentUserId : (allIds[0] ?? null);
+      setEditingBudgetItem(null);
+      setExpenseSourceItem(null);
       setExpenseItems(valid);
-      setExpenseName(defaultExpenseNameForItems(valid));
-      setExpenseAmount('');
-      setExpenseCurrency(tripCurrency);
-      setExpenseCategory(defaultCostCategoryForItems(valid));
-      setExpenseDate(todayIsoDate());
-      setExpensePayerId(defaultPayer);
-      setExpenseMemberIds(memberIds.length > 0 ? memberIds : defaultPayer ? [defaultPayer] : []);
+      fields.setName(defaultExpenseNameForItems(valid));
+      fields.setAmount('');
+      fields.setCurrency(tripCurrency);
+      fields.setCategory(defaultCostCategoryForItems(valid));
+      fields.setDate(todayIsoDate());
+      fields.setPayerId(defaultPayer);
+      fields.setMemberIds(allIds.length > 0 ? allIds : defaultPayer ? [defaultPayer] : []);
     },
-    [canLogExpense, tripMembers, currentUserId, tripCurrency]
+    [canLogExpense, tripMembers, currentUserId, tripCurrency, fields]
   );
 
-  const closeExpense = useCallback(() => setExpenseItems(null), []);
-  const toggleExpenseMember = useCallback((userId: number) => {
-    setExpenseMemberIds((prev) => (prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]));
+  const openEditExpense = useCallback(
+    (budgetItem: BudgetItem, sourceItem?: ShoppingItem) => {
+      if (!canLogExpense) return;
+      const payer = budgetItem.payers?.[0]?.user_id ?? budgetItem.paid_by_user_id ?? currentUserId;
+      const members = budgetItem.members?.map((m) => m.user_id) ?? tripMembers.map((m) => m.id);
+      setExpenseItems(null);
+      setEditingBudgetItem(budgetItem);
+      setExpenseSourceItem(sourceItem ?? null);
+      fields.setName(budgetItem.name);
+      fields.setAmount(String(budgetItem.total_price));
+      fields.setCurrency(budgetItem.currency || tripCurrency);
+      fields.setCategory(toCostCategory(budgetItem.category));
+      fields.setDate(budgetItem.expense_date || '');
+      fields.setPayerId(payer);
+      fields.setMemberIds(members);
+    },
+    [canLogExpense, currentUserId, tripMembers, tripCurrency, fields]
+  );
+
+  const closeExpense = useCallback(() => {
+    setExpenseItems(null);
+    setEditingBudgetItem(null);
+    setExpenseSourceItem(null);
   }, []);
 
-  const submitExpense = useCallback(async () => {
-    if (!expenseItems || expenseItems.length === 0 || submittingExpense) return;
-    const parsedAmount = Number.parseFloat(expenseAmount.replace(',', '.'));
-    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      toast.error(t('shopping.expense.invalidAmount'));
-      return;
-    }
-    setSubmittingExpense(true);
-    try {
-      await transferShoppingToBudget(tripId, {
-        item_ids: expenseItems.map((i) => i.id),
-        name: expenseName.trim() || undefined,
-        total_price: parsedAmount,
-        currency: expenseCurrency.trim().toUpperCase() || undefined,
-        category: expenseCategory,
-        expense_date: expenseDate || null,
-        payer_id: expensePayerId ?? undefined,
-        member_ids: expenseMemberIds.length > 0 ? expenseMemberIds : undefined,
-      });
-      toast.success(t('shopping.expense.logged'));
-      setExpenseItems(null);
-    } catch {
-      toast.error(t('shopping.expense.error'));
-    } finally {
-      setSubmittingExpense(false);
-    }
-  }, [
-    expenseItems,
-    submittingExpense,
-    expenseAmount,
-    transferShoppingToBudget,
+  const { submitting, submitExpense, deleteEditingExpense, unlinkItemFromExpense } = useExpenseMutations({
     tripId,
-    expenseName,
-    expenseCurrency,
-    expenseCategory,
-    expenseDate,
-    expensePayerId,
-    expenseMemberIds,
-    toast,
+    editingBudgetItem,
+    expenseItems,
+    expenseSourceItem,
+    fields,
+    closeExpense,
     t,
-  ]);
+    toast,
+  });
+
+  const expenseModalOpen = expenseItems !== null || editingBudgetItem !== null;
 
   return {
+    expenseModalOpen,
     expenseItems,
+    editingBudgetItem,
+    expenseSourceItem,
     openExpenseForItems,
+    openEditExpense,
     closeExpense,
+    deleteEditingExpense,
+    unlinkItemFromExpense,
     expenseFormProps: {
       t,
-      itemCount: expenseItems?.length ?? 0,
-      name: expenseName,
-      onNameChange: setExpenseName,
-      amount: expenseAmount,
-      onAmountChange: setExpenseAmount,
-      currency: expenseCurrency,
-      onCurrencyChange: setExpenseCurrency,
-      category: expenseCategory,
-      onCategoryChange: setExpenseCategory,
-      date: expenseDate,
-      onDateChange: setExpenseDate,
-      payerId: expensePayerId,
-      onPayerIdChange: setExpensePayerId,
-      memberIds: expenseMemberIds,
-      onToggleMember: toggleExpenseMember,
+      itemCount: editingBudgetItem ? 0 : (expenseItems?.length ?? 0),
+      name: fields.name,
+      onNameChange: fields.setName,
+      amount: fields.amount,
+      onAmountChange: fields.setAmount,
+      currency: fields.currency,
+      onCurrencyChange: fields.setCurrency,
+      category: fields.category,
+      onCategoryChange: fields.setCategory,
+      date: fields.date,
+      onDateChange: fields.setDate,
+      payerId: fields.payerId,
+      onPayerIdChange: fields.setPayerId,
+      memberIds: fields.memberIds,
+      onToggleMember: fields.toggleMember,
       tripMembers,
-      submitting: submittingExpense,
+      submitting,
       onCancel: closeExpense,
       onSubmit: () => void submitExpense(),
     },
@@ -276,6 +405,7 @@ export function useShoppingList({ tripId, items, tripMembers = [], addItemSignal
   const toast = useToast();
   const { offline: isOffline } = useNetworkMode();
   const trip = useTripStore((s) => s.trip);
+  const budgetItems = useTripStore((s) => s.budgetItems);
   const updateShoppingItem = useTripStore((s) => s.updateShoppingItem);
   const deleteShoppingItem = useTripStore((s) => s.deleteShoppingItem);
   const toggleShoppingItem = useTripStore((s) => s.toggleShoppingItem);
@@ -287,26 +417,26 @@ export function useShoppingList({ tripId, items, tripMembers = [], addItemSignal
   const canEdit = can('packing_edit', trip);
   const canLogExpense = canEdit && budgetAddonOn && can('budget_edit', trip) && !isOffline;
 
-  const [filter, setFilter] = useState<ShoppingFilter>('all');
+  const [hideBought, setHideBought] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
+  const toggleHideBought = useCallback(() => setHideBought((v) => !v), []);
   const toggleCategory = useCallback((key: string) => {
     setCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
 
   const counts = useMemo(() => shoppingCounts(items), [items]);
   const categories = useMemo(() => shoppingCategories(items), [items]);
-  const groups = useMemo(() => groupShoppingItems(items, filter, categoryFilter), [items, filter, categoryFilter]);
+  const groups = useMemo(
+    () => groupShoppingItems(items, hideBought, categoryFilter),
+    [items, hideBought, categoryFilter]
+  );
   const unlinkedCheckedItems = useMemo(
     () => items.filter((i) => i.checked && i.budget_item_id == null && i.id > 0),
     [items]
   );
-  const categoryChoices = useMemo(() => {
-    const merged = new Set<string>(SHOPPING_PRESET_CATEGORIES);
-    for (const c of categories) merged.add(c);
-    return [...merged];
-  }, [categories]);
+  const budgetById = useMemo(() => new Map(budgetItems.map((b) => [b.id, b])), [budgetItems]);
 
   const itemModal = useShoppingItemModal(tripId, canEdit, addItemSignal, t, toast);
   const expense = useShoppingExpense({
@@ -368,17 +498,17 @@ export function useShoppingList({ tripId, items, tripMembers = [], addItemSignal
     canLogExpense,
     isOffline,
     tripMembers,
-    filter,
-    setFilter,
+    hideBought,
+    toggleHideBought,
     categoryFilter,
     setCategoryFilter,
     collapsed,
     toggleCategory,
     counts,
     categories,
-    categoryChoices,
     groups,
     unlinkedCheckedItems,
+    budgetById,
     toggleItem,
     stepQuantity,
     removeItem,

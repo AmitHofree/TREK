@@ -137,5 +137,15 @@ describe('shoppingSlice', () => {
       itemId: 11,
     });
     expect(useTripStore.getState().shoppingItems).toEqual([]);
+
+    // Deleting a budget item (remotely or locally) clears budget_item_id on linked shopping items
+    const linked = buildShoppingItem({ id: 20, name: 'Pasta', checked: true, budget_item_id: 77 });
+    seedStore(useTripStore, {
+      shoppingItems: [linked],
+      budgetItems: [{ id: 77, trip_id: 1, name: 'Pasta', category: 'groceries', total_price: 5, sort_order: 0 }],
+    });
+    useTripStore.getState().handleRemoteEvent({ type: 'budget:deleted', tripId: 1, itemId: 77 });
+    expect(useTripStore.getState().budgetItems).toEqual([]);
+    expect(useTripStore.getState().shoppingItems[0].budget_item_id).toBeNull();
   });
 });

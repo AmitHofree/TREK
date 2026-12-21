@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'Επεξεργασία είδους',
   'shopping.empty': 'Η λίστα αγορών είναι κενή. Προσθέστε είδη για να ξεκινήσετε.',
   'shopping.emptyFilter': 'Κανένα είδος δεν ταιριάζει με αυτό το φίλτρο.',
-  'shopping.filter.all': 'Όλα',
-  'shopping.filter.open': 'Για αγορά',
-  'shopping.filter.done': 'Αγοράστηκαν',
   'shopping.filter.allCategories': 'Όλες οι κατηγορίες',
   'shopping.category.supermarket': 'Σούπερ μάρκετ',
   'shopping.category.drinks': 'Ποτά',
@@ -49,6 +46,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'Εισαγάγετε έγκυρο θετικό ποσό',
   'shopping.expense.logged': 'Το έξοδο προστέθηκε στα έξοδα',
   'shopping.expense.error': 'Δεν ήταν δυνατή η καταχώριση του εξόδου',
+  'shopping.hideBought': 'Απόκρυψη αγορασμένων',
+  'shopping.categoryPlaceholder': 'Χωρίς κατηγορία (πληκτρολογήστε δική σας)',
+  'shopping.expense.editTitle': 'Επεξεργασία εξόδου αγορών',
+  'shopping.expense.updated': 'Το έξοδο ενημερώθηκε',
+  'shopping.expense.delete': 'Διαγραφή εξόδου',
+  'shopping.expense.deleted': 'Το έξοδο αφαιρέθηκε από τα Έξοδα',
+  'shopping.expense.unlink': 'Αποσύνδεση',
+  'shopping.expense.unlinked': 'Αποσυνδέθηκε από τα Έξοδα',
 };
 
 export default shopping;

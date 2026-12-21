@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': '品目を編集',
   'shopping.empty': '買い物リストは空です。品目を追加して始めましょう。',
   'shopping.emptyFilter': 'このフィルターに一致する品目はありません。',
-  'shopping.filter.all': 'すべて',
-  'shopping.filter.open': '未購入',
-  'shopping.filter.done': '購入済み',
   'shopping.filter.allCategories': 'すべてのカテゴリ',
   'shopping.category.supermarket': 'スーパー',
   'shopping.category.drinks': '飲み物',
@@ -47,6 +44,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': '有効な正の金額を入力してください',
   'shopping.expense.logged': '費用に追加しました',
   'shopping.expense.error': '支出を記録できませんでした',
+  'shopping.hideBought': '購入済みを非表示',
+  'shopping.categoryPlaceholder': '未分類（入力して独自に追加）',
+  'shopping.expense.editTitle': '買い物支出を編集',
+  'shopping.expense.updated': '支出を更新しました',
+  'shopping.expense.delete': '支出を削除',
+  'shopping.expense.deleted': '費用から支出を削除しました',
+  'shopping.expense.unlink': 'リンク解除',
+  'shopping.expense.unlinked': '費用とのリンクを解除しました',
 };
 
 export default shopping;

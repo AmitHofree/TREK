@@ -11,9 +11,6 @@ const shopping: TranslationStrings = {
   'shopping.editItem': 'Upraviť položku',
   'shopping.empty': 'Nákupný zoznam je prázdny. Pridajte položky a začnite.',
   'shopping.emptyFilter': 'Tomuto filtru nezodpovedajú žiadne položky.',
-  'shopping.filter.all': 'Všetko',
-  'shopping.filter.open': 'Kúpiť',
-  'shopping.filter.done': 'Kúpené',
   'shopping.filter.allCategories': 'Všetky kategórie',
   'shopping.category.supermarket': 'Potraviny',
   'shopping.category.drinks': 'Nápoje',
@@ -51,6 +48,14 @@ const shopping: TranslationStrings = {
   'shopping.expense.invalidAmount': 'Zadajte platnú kladnú sumu',
   'shopping.expense.logged': 'Výdavok bol pridaný do nákladov',
   'shopping.expense.error': 'Výdavok sa nepodarilo uložiť',
+  'shopping.hideBought': 'Skryť kúpené',
+  'shopping.categoryPlaceholder': 'Bez kategórie (zadajte vlastnú)',
+  'shopping.expense.editTitle': 'Upraviť nákupný výdavok',
+  'shopping.expense.updated': 'Výdavok aktualizovaný',
+  'shopping.expense.delete': 'Zmazať výdavok',
+  'shopping.expense.deleted': 'Výdavok odstránený z Nákladov',
+  'shopping.expense.unlink': 'Odpojiť',
+  'shopping.expense.unlinked': 'Odpojené od Nákladov',
 };
 
 export default shopping;
