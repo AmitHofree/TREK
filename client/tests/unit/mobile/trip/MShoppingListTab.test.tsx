@@ -37,8 +37,11 @@ describe('MShoppingListTab', () => {
     expect(screen.getByText('Espresso beans')).toBeInTheDocument();
     expect(screen.getByText('Whole bean')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Espresso beans' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as bought' }));
     expect(toggleSpy).toHaveBeenCalledWith(1, 1, true);
+
+    fireEvent.click(screen.getByText('Espresso beans'));
+    expect(screen.getByText('Edit item')).toBeInTheDocument();
   });
 
   it('renders empty state when there are no shopping items', () => {

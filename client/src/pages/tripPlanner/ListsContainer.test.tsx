@@ -14,6 +14,7 @@ const stub = vi.hoisted(() => (name: string) => (props: Record<string, unknown>)
   return null
 })
 vi.mock('../../components/Packing/PackingListPanel', () => ({ default: stub('packingPanel') }))
+vi.mock('../../components/Shopping/ShoppingListPanel', () => ({ default: stub('shoppingPanel') }))
 vi.mock('../../components/Todo/TodoListPanel', () => ({ default: stub('todoPanel') }))
 vi.mock('../../components/Packing/PackingListsMenu', () => ({ default: stub('listsMenu') }))
 
@@ -138,5 +139,18 @@ describe('ListsContainer', () => {
     act(() => { menu().onOpenBags() })
     expect(captured.packingPanel).toMatchObject({ sort: 'name', hideDone: true, clearCheckedSignal: 1, openBagsSignal: 1 })
     expect(localStorage.getItem('trek:packing-sort')).toBe('name')
+  })
+
+  it('FE-PAGE-PLANNER-LISTS-008: switching to Shopping shows the header Add button and increments addItemSignal', async () => {
+    seed()
+    renderLists()
+
+    fireEvent.click(screen.getByRole('button', { name: /Shopping/ }))
+    expect(await loaded('shoppingPanel')).toMatchObject({ tripId: TRIP_ID, addItemSignal: 0 })
+
+    const add = screen.getByRole('button', { name: 'Add' })
+    fireEvent.click(add)
+    fireEvent.click(add)
+    expect(await loaded('shoppingPanel')).toMatchObject({ addItemSignal: 2 })
   })
 })

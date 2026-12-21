@@ -20,6 +20,7 @@ export interface ShoppingExpenseFormProps {
   onToggleMember: (id: number) => void;
   tripMembers: TripMember[];
   submitting: boolean;
+  hideActions?: boolean;
   onCancel: () => void;
   onSubmit: () => void;
 }
@@ -46,18 +47,13 @@ export function ShoppingExpenseForm({
   onToggleMember,
   tripMembers,
   submitting,
+  hideActions = false,
   onCancel,
   onSubmit,
 }: Readonly<ShoppingExpenseFormProps>) {
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSubmit();
-      }}
-      className="flex flex-col gap-3"
-    >
-      <p className="text-caption text-content-muted">{t('shopping.expense.subtitle', { count: itemCount })}</p>
+  const fields = (
+    <div className="flex flex-col gap-3">
+      <p className="m-0 text-caption text-content-muted">{t('shopping.expense.subtitle', { count: itemCount })}</p>
 
       <label className="flex flex-col gap-1">
         <span className="text-caption font-medium text-content-secondary">{t('shopping.expense.titleLabel')}</span>
@@ -163,22 +159,37 @@ export function ShoppingExpenseForm({
         </>
       )}
 
-      <div className="mt-2 flex items-center justify-end gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-xl border border-edge bg-surface-secondary px-4 py-2 text-control font-medium text-content-secondary hover:bg-surface-hover"
-        >
-          {t('common.cancel')}
-        </button>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-xl bg-accent px-4 py-2 text-control font-medium text-accent-text hover:opacity-90 disabled:opacity-50"
-        >
-          {t('shopping.expense.submit')}
-        </button>
-      </div>
+      {!hideActions && (
+        <div className="mt-2 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-xl border border-edge bg-surface-secondary px-4 py-2 text-control font-medium text-content-secondary hover:bg-surface-hover"
+          >
+            {t('common.cancel')}
+          </button>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="rounded-xl bg-accent px-4 py-2 text-control font-medium text-accent-text hover:opacity-90 disabled:opacity-50"
+          >
+            {t('shopping.expense.submit')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  if (hideActions) return fields;
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit();
+      }}
+    >
+      {fields}
     </form>
   );
 }

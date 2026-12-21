@@ -36,27 +36,34 @@ beforeEach(() => {
 });
 
 describe('ShoppingListPanel', () => {
-  it('renders empty state and submits a quick-add item', async () => {
-    const addSpy = vi.fn(async () => buildItem({ id: 5, name: 'Baguette', category: 'bakery', quantity: 1 }));
+  it('renders EmptyState and opens the Add Item modal from addItemSignal', async () => {
+    const addSpy = vi.fn(async () => buildItem({ id: 5, name: 'Baguette', category: 'bakery', quantity: 2 }));
     useTripStore.setState({ addShoppingItem: addSpy });
 
-    render(<ShoppingListPanel tripId={10} items={[]} />);
+    const { rerender } = render(<ShoppingListPanel tripId={10} items={[]} addItemSignal={0} />);
     expect(screen.getByText('Your shopping list is empty. Add items to get started.')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByPlaceholderText('Add an item to buy…'), { target: { value: 'Baguette' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    // Header bar's Add button increments addItemSignal and opens DialogShell
+    rerender(<ShoppingListPanel tripId={10} items={[]} addItemSignal={1} />);
+    const dialog = await screen.findByRole('dialog');
+    const nameInput = screen.getByPlaceholderText('Add an item to buy…');
+    fireEvent.change(nameInput, { target: { value: 'Baguette' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Bakery' }));
+    const submitBtn = Array.from(dialog.querySelectorAll('button')).find((b) => b.getAttribute('type') === 'submit');
+    expect(submitBtn).toBeDefined();
+    if (submitBtn) fireEvent.click(submitBtn);
 
     await waitFor(() => {
       expect(addSpy).toHaveBeenCalledWith(10, {
         name: 'Baguette',
         quantity: 1,
-        category: null,
+        category: 'bakery',
         note: null,
       });
     });
   });
 
-  it('groups items, toggles check, steps quantity, and opens expense modal', async () => {
+  it('groups items in category cards, steps quantity, edits in modal, and opens expense modal', async () => {
     const toggleSpy = vi.fn(async () => undefined);
     const updateSpy = vi.fn(async () => buildItem({ quantity: 3 }));
     const transferSpy = vi.fn(async () => ({
@@ -85,7 +92,13 @@ describe('ShoppingListPanel', () => {
     fireEvent.click(screen.getAllByLabelText('Increase quantity')[0]);
     await waitFor(() => expect(updateSpy).toHaveBeenCalled());
 
+    // Clicking an item opens the edit modal
+    fireEvent.click(screen.getByText('Olive oil'));
+    expect(await screen.findByText('Edit item')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    // Log checked item to Costs opens DialogShell
     fireEvent.click(screen.getByRole('button', { name: /Log 1 item to Costs/i }));
-    expect(screen.getByText('Log shopping expense')).toBeInTheDocument();
+    expect(await screen.findByText('Log shopping expense')).toBeInTheDocument();
   });
 });

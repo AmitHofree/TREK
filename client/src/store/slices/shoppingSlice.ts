@@ -28,6 +28,10 @@ export interface ShoppingSlice {
   ) => Promise<ShoppingToBudgetResponse>;
 }
 
+function wrapApiError(err: unknown, fallback: string): Error {
+  return Object.assign(new Error(getApiErrorMessage(err, fallback)), { cause: err });
+}
+
 export const createShoppingSlice = (set: SetState, get: GetState): ShoppingSlice => ({
   addShoppingItem: async (tripId, data) => {
     try {
@@ -39,7 +43,7 @@ export const createShoppingSlice = (set: SetState, get: GetState): ShoppingSlice
       }));
       return result.item;
     } catch (err: unknown) {
-      throw new Error(getApiErrorMessage(err, 'Error adding shopping item'), { cause: err });
+      throw wrapApiError(err, 'Error adding shopping item');
     }
   },
 
@@ -51,7 +55,7 @@ export const createShoppingSlice = (set: SetState, get: GetState): ShoppingSlice
       }));
       return result.item;
     } catch (err: unknown) {
-      throw new Error(getApiErrorMessage(err, 'Error updating shopping item'), { cause: err });
+      throw wrapApiError(err, 'Error updating shopping item');
     }
   },
 
@@ -62,7 +66,7 @@ export const createShoppingSlice = (set: SetState, get: GetState): ShoppingSlice
       await shoppingRepo.delete(tripId, id);
     } catch (err: unknown) {
       set({ shoppingItems: prev });
-      throw new Error(getApiErrorMessage(err, 'Error deleting shopping item'), { cause: err });
+      throw wrapApiError(err, 'Error deleting shopping item');
     }
   },
 
@@ -91,7 +95,7 @@ export const createShoppingSlice = (set: SetState, get: GetState): ShoppingSlice
       return result.deleted;
     } catch (err: unknown) {
       set({ shoppingItems: prev });
-      throw new Error(getApiErrorMessage(err, 'Error clearing checked items'), { cause: err });
+      throw wrapApiError(err, 'Error clearing checked items');
     }
   },
 
@@ -127,7 +131,7 @@ export const createShoppingSlice = (set: SetState, get: GetState): ShoppingSlice
       }));
       return result;
     } catch (err: unknown) {
-      throw new Error(getApiErrorMessage(err, 'Error logging expense'), { cause: err });
+      throw wrapApiError(err, 'Error logging expense');
     }
   },
 });

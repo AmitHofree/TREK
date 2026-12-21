@@ -29,6 +29,7 @@ export function ListsContainer({
   const [importPackingSignal, setImportPackingSignal] = useState(0)
   const [addCategorySignal, setAddCategorySignal] = useState(0)
   const [saveTemplateSignal, setSaveTemplateSignal] = useState(0)
+  const [addShoppingSignal, setAddShoppingSignal] = useState(0)
   const [addTodoSignal, setAddTodoSignal] = useState(0)
   const [packingView, setPackingView] = useState<'common' | 'personal'>('common')
   // The Lists menu sets these; the panel below reads them.
@@ -119,6 +120,21 @@ export function ListsContainer({
               </div>
             )
           })()}
+          {subTab === 'shopping' && canEditPacking && (
+            <button type="button" onClick={() => setAddShoppingSignal(s => s + 1)}
+              className="hover:opacity-[0.88] bg-accent text-accent-text"
+              style={{
+                appearance: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                padding: '9px 14px', borderRadius: 10, fontSize: 'calc(13px * var(--fs-scale-body, 1))', fontWeight: 500,
+                flexShrink: 0,
+                marginInlineStart: 'auto',
+              }}
+            >
+              <Plus size={14} strokeWidth={2.5} />
+              <span className="hidden sm:inline">{t('shopping.addItem')}</span>
+            </button>
+          )}
           {subTab === 'todo' && (
             <button type="button" onClick={() => setAddTodoSignal(s => s + 1)}
               className="hover:opacity-[0.88] bg-accent text-accent-text"
@@ -145,7 +161,7 @@ export function ListsContainer({
         )}
         {subTab === 'shopping' && (
           <LazyPanel id="shopping">
-            <ShoppingListPanel tripId={tripId} items={shoppingItems} tripMembers={members} />
+            <ShoppingListPanel tripId={tripId} items={shoppingItems} tripMembers={members} addItemSignal={addShoppingSignal} />
           </LazyPanel>
         )}
         {subTab === 'todo' && (

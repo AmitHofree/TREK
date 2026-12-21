@@ -1,5 +1,5 @@
 import { SHOPPING_PRESET_CATEGORIES, type CostCategory, type ShoppingItem } from '@trek/shared';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNetworkMode } from '../../hooks/useNetworkMode';
 import { useTranslation } from '../../i18n';
 import { useAuthStore } from '../../store/authStore';
@@ -22,126 +22,134 @@ export interface UseShoppingListOptions {
   tripId: number;
   items: ShoppingItem[];
   tripMembers?: TripMember[];
+  /** Incremented by the Lists header bar's primary Add button to open the item modal. */
+  addItemSignal?: number;
 }
 
-function useShoppingQuickAdd(
+function useShoppingItemModal(
   tripId: number,
   canEdit: boolean,
+  addItemSignal: number,
   t: ReturnType<typeof useTranslation>['t'],
   toast: ReturnType<typeof useToast>
 ) {
   const addShoppingItem = useTripStore((s) => s.addShoppingItem);
-  const [newName, setNewName] = useState('');
-  const [newQuantity, setNewQuantity] = useState(1);
-  const [newCategory, setNewCategory] = useState<string>('');
-  const [newNote, setNewNote] = useState('');
-  const [adding, setAdding] = useState(false);
-
-  const handleQuickAdd = useCallback(async () => {
-    const trimmed = newName.trim();
-    if (!trimmed || !canEdit || adding) return;
-    setAdding(true);
-    try {
-      await addShoppingItem(tripId, {
-        name: trimmed,
-        quantity: Math.max(1, Math.min(9999, Math.round(newQuantity) || 1)),
-        category: newCategory.trim() || null,
-        note: newNote.trim() || null,
-      });
-      setNewName('');
-      setNewQuantity(1);
-      setNewNote('');
-    } catch {
-      toast.error(t('shopping.error.add'));
-    } finally {
-      setAdding(false);
-    }
-  }, [newName, canEdit, adding, addShoppingItem, tripId, newQuantity, newCategory, newNote, toast, t]);
-
-  return {
-    newName,
-    setNewName,
-    newQuantity,
-    setNewQuantity,
-    newCategory,
-    setNewCategory,
-    newNote,
-    setNewNote,
-    adding,
-    handleQuickAdd,
-  };
-}
-
-function useShoppingItemEditor(
-  tripId: number,
-  canEdit: boolean,
-  t: ReturnType<typeof useTranslation>['t'],
-  toast: ReturnType<typeof useToast>
-) {
   const updateShoppingItem = useTripStore((s) => s.updateShoppingItem);
-  const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
-  const [editName, setEditName] = useState('');
-  const [editQuantity, setEditQuantity] = useState(1);
-  const [editCategory, setEditCategory] = useState('');
-  const [editNote, setEditNote] = useState('');
-  const [savingEdit, setSavingEdit] = useState(false);
+  const deleteShoppingItem = useTripStore((s) => s.deleteShoppingItem);
 
-  const startEdit = useCallback((item: ShoppingItem) => {
+  const [itemModalOpen, setItemModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
+  const [formName, setFormName] = useState('');
+  const [formQuantity, setFormQuantity] = useState(1);
+  const [formCategory, setFormCategory] = useState('');
+  const [formNote, setFormNote] = useState('');
+  const [savingItem, setSavingItem] = useState(false);
+
+  const openCreateModal = useCallback(
+    (presetCategory?: string | null) => {
+      if (!canEdit) return;
+      setEditingItem(null);
+      setFormName('');
+      setFormQuantity(1);
+      setFormCategory(presetCategory ?? '');
+      setFormNote('');
+      setItemModalOpen(true);
+    },
+    [canEdit]
+  );
+
+  const openEditModal = useCallback((item: ShoppingItem) => {
     setEditingItem(item);
-    setEditName(item.name);
-    setEditQuantity(item.quantity);
-    setEditCategory(item.category ?? '');
-    setEditNote(item.note ?? '');
+    setFormName(item.name);
+    setFormQuantity(item.quantity);
+    setFormCategory(item.category ?? '');
+    setFormNote(item.note ?? '');
+    setItemModalOpen(true);
   }, []);
 
-  const cancelEdit = useCallback(() => setEditingItem(null), []);
+  const closeItemModal = useCallback(() => {
+    setItemModalOpen(false);
+    setEditingItem(null);
+  }, []);
 
-  const saveEdit = useCallback(async () => {
-    if (!editingItem || !canEdit || savingEdit) return;
-    const trimmed = editName.trim();
+  const lastHandledSignal = useRef(addItemSignal);
+  useEffect(() => {
+    if (addItemSignal !== lastHandledSignal.current && addItemSignal > 0) {
+      openCreateModal();
+    }
+    lastHandledSignal.current = addItemSignal;
+  }, [addItemSignal, openCreateModal]);
+
+  const saveItemModal = useCallback(async () => {
+    if (!canEdit || savingItem) return;
+    const trimmed = formName.trim();
     if (!trimmed) return;
-    setSavingEdit(true);
+    const payload = {
+      name: trimmed,
+      quantity: Math.max(1, Math.min(9999, Math.round(formQuantity) || 1)),
+      category: formCategory.trim() || null,
+      note: formNote.trim() || null,
+    };
+    setSavingItem(true);
     try {
-      await updateShoppingItem(tripId, editingItem.id, {
-        name: trimmed,
-        quantity: Math.max(1, Math.min(9999, Math.round(editQuantity) || 1)),
-        category: editCategory.trim() || null,
-        note: editNote.trim() || null,
-      });
+      if (editingItem) {
+        await updateShoppingItem(tripId, editingItem.id, payload);
+      } else {
+        await addShoppingItem(tripId, payload);
+      }
+      setItemModalOpen(false);
       setEditingItem(null);
     } catch {
-      toast.error(t('shopping.error.update'));
+      toast.error(t(editingItem ? 'shopping.error.update' : 'shopping.error.add'));
     } finally {
-      setSavingEdit(false);
+      setSavingItem(false);
     }
   }, [
-    editingItem,
     canEdit,
-    savingEdit,
-    editName,
+    savingItem,
+    formName,
+    formQuantity,
+    formCategory,
+    formNote,
+    editingItem,
     updateShoppingItem,
+    addShoppingItem,
     tripId,
-    editQuantity,
-    editCategory,
-    editNote,
     toast,
     t,
   ]);
 
+  const deleteEditingItem = useCallback(async () => {
+    if (!editingItem || !canEdit || savingItem) return;
+    setSavingItem(true);
+    try {
+      await deleteShoppingItem(tripId, editingItem.id);
+      setItemModalOpen(false);
+      setEditingItem(null);
+    } catch {
+      toast.error(t('shopping.error.delete'));
+    } finally {
+      setSavingItem(false);
+    }
+  }, [editingItem, canEdit, savingItem, deleteShoppingItem, tripId, toast, t]);
+
   return {
+    itemModalOpen,
     editingItem,
-    editName,
-    setEditName,
-    editQuantity,
-    setEditQuantity,
-    editCategory,
-    setEditCategory,
-    editNote,
-    setEditNote,
-    savingEdit,
-    startEdit,
-    cancelEdit,
-    saveEdit,
+    formName,
+    setFormName,
+    formQuantity,
+    setFormQuantity,
+    formCategory,
+    setFormCategory,
+    formNote,
+    setFormNote,
+    savingItem,
+    openCreateModal,
+    openEditModal,
+    closeItemModal,
+    saveItemModal,
+    deleteEditingItem,
   };
 }
 
@@ -263,7 +271,7 @@ function useShoppingExpense(opts: {
   };
 }
 
-export function useShoppingList({ tripId, items, tripMembers = [] }: UseShoppingListOptions) {
+export function useShoppingList({ tripId, items, tripMembers = [], addItemSignal = 0 }: UseShoppingListOptions) {
   const { t } = useTranslation();
   const toast = useToast();
   const { offline: isOffline } = useNetworkMode();
@@ -281,6 +289,11 @@ export function useShoppingList({ tripId, items, tripMembers = [] }: UseShopping
 
   const [filter, setFilter] = useState<ShoppingFilter>('all');
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+
+  const toggleCategory = useCallback((key: string) => {
+    setCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
 
   const counts = useMemo(() => shoppingCounts(items), [items]);
   const categories = useMemo(() => shoppingCategories(items), [items]);
@@ -295,8 +308,7 @@ export function useShoppingList({ tripId, items, tripMembers = [] }: UseShopping
     return [...merged];
   }, [categories]);
 
-  const quickAdd = useShoppingQuickAdd(tripId, canEdit, t, toast);
-  const editor = useShoppingItemEditor(tripId, canEdit, t, toast);
+  const itemModal = useShoppingItemModal(tripId, canEdit, addItemSignal, t, toast);
   const expense = useShoppingExpense({
     tripId,
     canLogExpense,
@@ -360,17 +372,18 @@ export function useShoppingList({ tripId, items, tripMembers = [] }: UseShopping
     setFilter,
     categoryFilter,
     setCategoryFilter,
+    collapsed,
+    toggleCategory,
     counts,
     categories,
     categoryChoices,
     groups,
     unlinkedCheckedItems,
-    ...quickAdd,
     toggleItem,
     stepQuantity,
     removeItem,
     clearChecked,
-    ...editor,
+    ...itemModal,
     ...expense,
   };
 }
