@@ -51,7 +51,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Расход добавлен',
   'shopping.expense.error': 'Не удалось сохранить расход',
   'shopping.hideBought': 'Скрыть купленные',
-  'shopping.categoryPlaceholder': 'Без категории (введите свою)',
   'shopping.expense.editTitle': 'Редактировать расход на покупки',
   'shopping.expense.updated': 'Расход обновлён',
   'shopping.expense.delete': 'Удалить расход',

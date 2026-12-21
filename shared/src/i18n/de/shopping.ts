@@ -47,7 +47,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Ausgabe zu Kosten hinzugefügt',
   'shopping.expense.error': 'Ausgabe konnte nicht gespeichert werden',
   'shopping.hideBought': 'Gekaufte ausblenden',
-  'shopping.categoryPlaceholder': 'Ohne Kategorie (eigene eingeben)',
   'shopping.expense.editTitle': 'Einkaufsausgabe bearbeiten',
   'shopping.expense.updated': 'Ausgabe aktualisiert',
   'shopping.expense.delete': 'Ausgabe löschen',

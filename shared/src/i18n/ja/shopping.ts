@@ -45,7 +45,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': '費用に追加しました',
   'shopping.expense.error': '支出を記録できませんでした',
   'shopping.hideBought': '購入済みを非表示',
-  'shopping.categoryPlaceholder': '未分類（入力して独自に追加）',
   'shopping.expense.editTitle': '買い物支出を編集',
   'shopping.expense.updated': '支出を更新しました',
   'shopping.expense.delete': '支出を削除',

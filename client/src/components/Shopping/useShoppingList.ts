@@ -28,7 +28,7 @@ export interface UseShoppingListOptions {
 const COST_CATEGORY_SET = new Set<string>(COST_CATEGORIES);
 
 function toCostCategory(value: string | undefined): CostCategory {
-  return value && COST_CATEGORY_SET.has(value) ? (value as CostCategory) : 'groceries';
+  return value && COST_CATEGORY_SET.has(value) ? (value as CostCategory) : 'shopping';
 }
 
 function useShoppingItemModal(
@@ -162,7 +162,7 @@ function useExpenseFormFields(tripCurrency: string, currentUserId: number | null
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState(tripCurrency);
-  const [category, setCategory] = useState<CostCategory>('groceries');
+  const [category, setCategory] = useState<CostCategory>('shopping');
   const [date, setDate] = useState(todayIsoDate);
   const [payerId, setPayerId] = useState<number | null>(currentUserId);
   const [memberIds, setMemberIds] = useState<number[]>([]);

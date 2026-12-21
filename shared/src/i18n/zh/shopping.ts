@@ -45,7 +45,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': '已添加到费用',
   'shopping.expense.error': '无法记录支出',
   'shopping.hideBought': '隐藏已购项',
-  'shopping.categoryPlaceholder': '未分类（输入以添加自定义分类）',
   'shopping.expense.editTitle': '编辑购物支出',
   'shopping.expense.updated': '支出已更新',
   'shopping.expense.delete': '删除支出',

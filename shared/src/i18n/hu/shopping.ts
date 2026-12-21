@@ -47,7 +47,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Kiadás hozzáadva a költségekhez',
   'shopping.expense.error': 'Nem sikerült rögzíteni a kiadást',
   'shopping.hideBought': 'Megvettek elrejtése',
-  'shopping.categoryPlaceholder': 'Kategória nélkül (írj be sajátot)',
   'shopping.expense.editTitle': 'Vásárlási kiadás szerkesztése',
   'shopping.expense.updated': 'Kiadás frissítve',
   'shopping.expense.delete': 'Kiadás törlése',

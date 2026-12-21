@@ -47,7 +47,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Kulu lisati kulude alla',
   'shopping.expense.error': 'Kulu ei saanud salvestada',
   'shopping.hideBought': 'Peida ostetud',
-  'shopping.categoryPlaceholder': 'Kategooriata (kirjuta oma lisamiseks)',
   'shopping.expense.editTitle': 'Muuda ostukulu',
   'shopping.expense.updated': 'Kulu uuendatud',
   'shopping.expense.delete': 'Kustuta kulu',

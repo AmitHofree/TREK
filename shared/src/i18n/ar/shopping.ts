@@ -55,7 +55,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'تمت إضافة المصروف إلى التكاليف',
   'shopping.expense.error': 'تعذر تسجيل المصروف',
   'shopping.hideBought': 'إخفاء المشتراة',
-  'shopping.categoryPlaceholder': 'بدون فئة (اكتب لإضافة فئتك)',
   'shopping.expense.editTitle': 'تعديل مصروف التسوق',
   'shopping.expense.updated': 'تم تحديث المصروف',
   'shopping.expense.delete': 'حذف المصروف',

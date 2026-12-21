@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
+  ListPlus,
   Minus,
   MoreHorizontal,
   Plus,
@@ -18,6 +19,7 @@ import type { ShoppingItem, TripMember } from '../../types';
 import { PopoverItem } from '../Packing/PackingPopover';
 import { katColor } from '../Packing/packingListPanel.helpers';
 import { POPOVER } from '../Packing/packingPopoverStyles';
+import CustomSelect from '../shared/CustomSelect';
 import {
   DialogButton,
   DialogFooter,
@@ -28,6 +30,8 @@ import {
   NEUTRAL_TINT,
 } from '../shared/DialogShell';
 import EmptyState from '../shared/EmptyState';
+import NameDialog from '../shared/NameDialog';
+import { Tooltip } from '../shared/Tooltip';
 import { ShoppingExpenseForm } from './ShoppingExpenseForm';
 import { shoppingCategoryLabel } from './shoppingListModel';
 import { useShoppingList } from './useShoppingList';
@@ -397,197 +401,221 @@ function ShoppingItemRow({ item, s }: Readonly<{ item: ShoppingItem; s: Shopping
 function ShoppingItemDialog({ s }: Readonly<{ s: ShoppingState }>) {
   const { t } = s;
   const labelId = useId();
-  const datalistId = useId();
+  const [namingCategory, setNamingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
   const isEditing = s.editingItem !== null;
   const linkedBudget =
     s.editingItem?.budget_item_id != null ? s.budgetById.get(s.editingItem.budget_item_id) : undefined;
 
-  return (
-    <DialogShell
-      open={s.itemModalOpen}
-      onClose={s.closeItemModal}
-      labelledBy={labelId}
-      width="narrow"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void s.saveItemModal();
-      }}
-      header={
-        <DialogHeader
-          labelId={labelId}
-          tint={NEUTRAL_TINT}
-          tile={
-            <DialogTile>
-              <ShoppingCart size={20} className="text-accent" />
-            </DialogTile>
-          }
-          title={isEditing ? t('shopping.editItem') : t('shopping.addItem')}
-          onClose={s.closeItemModal}
+  const trimmedCat = s.formCategory.trim();
+  const categoryOptions = [
+    { value: '', label: t('shopping.category.uncategorized') },
+    ...s.categories.map((c) => ({
+      value: c,
+      label: shoppingCategoryLabel(c, t),
+      icon: (
+        <span
+          aria-hidden="true"
+          className="inline-block size-2 rounded-full"
+          style={{ background: katColor(c, s.categories) }}
         />
-      }
-      footer={
-        <DialogFooter>
-          {isEditing && (
-            <DialogButton
-              variant="danger"
-              icon={<Trash2 size={14} />}
-              disabled={s.savingItem}
-              onClick={() => void s.deleteEditingItem()}
-            >
-              {t('common.delete')}
-            </DialogButton>
-          )}
-          <FooterSpacer />
-          <DialogButton onClick={s.closeItemModal}>{t('common.cancel')}</DialogButton>
-          <DialogButton type="submit" variant="primary" disabled={s.savingItem || !s.formName.trim()}>
-            {isEditing ? t('common.save') : t('shopping.addItem')}
-          </DialogButton>
-        </DialogFooter>
-      }
-    >
-      <div className="flex flex-col gap-3.5">
-        <label className="flex flex-col gap-1">
-          <span className="text-caption font-medium text-content-secondary">{t('shopping.itemName')}</span>
-          <input
-            type="text"
-            autoFocus
-            required
-            value={s.formName}
-            onChange={(e) => s.setFormName(e.target.value)}
-            placeholder={t('shopping.addPlaceholder')}
-            className="rounded-xl border border-edge bg-surface-input px-3 py-2 text-body text-content placeholder:text-content-faint focus:outline-none focus:ring-2 focus:ring-accent"
+      ),
+    })),
+    ...(trimmedCat && !s.categories.includes(trimmedCat)
+      ? [
+          {
+            value: trimmedCat,
+            label: `${shoppingCategoryLabel(trimmedCat, t)} (${t('todo.newCategoryLabel')})`,
+            icon: (
+              <span
+                aria-hidden="true"
+                className="inline-block size-2 rounded-full"
+                style={{ background: katColor(trimmedCat, s.categories) }}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  const confirmNewCategory = () => {
+    const name = newCategoryName.trim();
+    if (!name) return;
+    s.setFormCategory(name);
+    setNamingCategory(false);
+    setNewCategoryName('');
+  };
+
+  return (
+    <>
+      <DialogShell
+        open={s.itemModalOpen}
+        onClose={s.closeItemModal}
+        labelledBy={labelId}
+        width="narrow"
+        blocked={namingCategory}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void s.saveItemModal();
+        }}
+        header={
+          <DialogHeader
+            labelId={labelId}
+            tint={NEUTRAL_TINT}
+            tile={
+              <DialogTile>
+                <ShoppingCart size={20} className="text-accent" />
+              </DialogTile>
+            }
+            title={isEditing ? t('shopping.editItem') : t('shopping.addItem')}
+            onClose={s.closeItemModal}
           />
-        </label>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        }
+        footer={
+          <DialogFooter>
+            {isEditing && (
+              <DialogButton
+                variant="danger"
+                icon={<Trash2 size={14} />}
+                disabled={s.savingItem}
+                onClick={() => void s.deleteEditingItem()}
+              >
+                {t('common.delete')}
+              </DialogButton>
+            )}
+            <FooterSpacer />
+            <DialogButton onClick={s.closeItemModal}>{t('common.cancel')}</DialogButton>
+            <DialogButton type="submit" variant="primary" disabled={s.savingItem || !s.formName.trim()}>
+              {isEditing ? t('common.save') : t('shopping.addItem')}
+            </DialogButton>
+          </DialogFooter>
+        }
+      >
+        <div className="flex flex-col gap-3.5">
           <label className="flex flex-col gap-1">
-            <span className="text-caption font-medium text-content-secondary">{t('shopping.quantity')}</span>
-            <input
-              type="number"
-              min={1}
-              max={9999}
-              value={s.formQuantity}
-              onChange={(e) => s.setFormQuantity(Math.max(1, Number.parseInt(e.target.value, 10) || 1))}
-              className="rounded-xl border border-edge bg-surface-input px-3 py-2 text-body tabular-nums text-content focus:outline-none focus:ring-2 focus:ring-accent"
-            />
-          </label>
-
-          <label className="flex flex-col gap-1">
-            <span className="text-caption font-medium text-content-secondary">{t('shopping.categoryLabel')}</span>
+            <span className="text-caption font-medium text-content-secondary">{t('shopping.itemName')}</span>
             <input
               type="text"
-              list={datalistId}
-              value={s.formCategory}
-              onChange={(e) => s.setFormCategory(e.target.value)}
-              placeholder={t('shopping.categoryPlaceholder')}
+              autoFocus
+              required
+              value={s.formName}
+              onChange={(e) => s.setFormName(e.target.value)}
+              placeholder={t('shopping.addPlaceholder')}
               className="rounded-xl border border-edge bg-surface-input px-3 py-2 text-body text-content placeholder:text-content-faint focus:outline-none focus:ring-2 focus:ring-accent"
             />
-            <datalist id={datalistId}>
-              {s.categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {shoppingCategoryLabel(cat, t)}
-                </option>
-              ))}
-            </datalist>
           </label>
-        </div>
 
-        {/* Uncategorized + existing categories in this trip */}
-        {s.categories.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              aria-pressed={s.formCategory.trim() === ''}
-              onClick={() => s.setFormCategory('')}
-              className={`rounded-full px-2.5 py-1 text-caption font-medium transition-colors ${
-                s.formCategory.trim() === ''
-                  ? 'bg-accent text-accent-text'
-                  : 'bg-surface-tertiary text-content-muted hover:text-content'
-              }`}
-            >
-              {t('shopping.category.uncategorized')}
-            </button>
-            {s.categories.map((cat) => {
-              const selected = s.formCategory.trim() === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => s.setFormCategory(selected ? '' : cat)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-medium transition-colors ${
-                    selected
-                      ? 'bg-accent text-accent-text'
-                      : 'bg-surface-tertiary text-content-muted hover:text-content'
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="size-2 shrink-0 rounded-full"
-                    style={{ background: selected ? 'currentColor' : katColor(cat, s.categories) }}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="flex min-w-0 flex-col gap-1">
+              <span className="text-caption font-medium text-content-secondary">{t('shopping.quantity')}</span>
+              <input
+                type="number"
+                min={1}
+                max={9999}
+                value={s.formQuantity}
+                onChange={(e) => s.setFormQuantity(Math.max(1, Number.parseInt(e.target.value, 10) || 1))}
+                className="rounded-xl border border-edge bg-surface-input px-3 py-2 text-body tabular-nums text-content focus:outline-none focus:ring-2 focus:ring-accent"
+              />
+            </label>
+
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="text-caption font-medium text-content-secondary">{t('shopping.categoryLabel')}</span>
+              <div className="flex items-start gap-1.5">
+                <div className="min-w-0 flex-1">
+                  <CustomSelect
+                    ariaLabel={t('shopping.categoryLabel')}
+                    value={trimmedCat}
+                    onChange={(v) => s.setFormCategory(String(v))}
+                    options={categoryOptions}
+                    placeholder={t('shopping.category.uncategorized')}
+                    size="sm"
                   />
-                  {shoppingCategoryLabel(cat, t)}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        <label className="flex flex-col gap-1">
-          <span className="text-caption font-medium text-content-secondary">{t('shopping.noteLabel')}</span>
-          <input
-            type="text"
-            value={s.formNote}
-            onChange={(e) => s.setFormNote(e.target.value)}
-            placeholder={t('shopping.notePlaceholder')}
-            className="rounded-xl border border-edge bg-surface-input px-3 py-2 text-body text-content placeholder:text-content-faint focus:outline-none focus:ring-2 focus:ring-accent"
-          />
-        </label>
-
-        {/* Linked Costs entry management */}
-        {s.editingItem && s.editingItem.budget_item_id != null && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-edge-faint bg-surface-secondary px-3 py-2.5">
-            <div className="flex min-w-0 items-center gap-2">
-              <Receipt size={14} className="shrink-0 text-success" />
-              <span className="truncate text-caption font-medium text-content">
-                {linkedBudget
-                  ? `${linkedBudget.name} · ${linkedBudget.total_price}${linkedBudget.currency ? ` ${linkedBudget.currency}` : ''}`
-                  : t('shopping.inBudget')}
-              </span>
+                </div>
+                <Tooltip label={t('todo.addCategory')}>
+                  <button
+                    type="button"
+                    onClick={() => setNamingCategory(true)}
+                    aria-label={t('todo.addCategory')}
+                    className="trek-form-square grid flex-none place-items-center rounded-[10px] border border-edge bg-surface-input text-content-muted hover:bg-surface-hover"
+                  >
+                    <Plus size={14} />
+                  </button>
+                </Tooltip>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5">
-              {s.canLogExpense && linkedBudget && (
+          </div>
+
+          <label className="flex flex-col gap-1">
+            <span className="text-caption font-medium text-content-secondary">{t('shopping.noteLabel')}</span>
+            <input
+              type="text"
+              value={s.formNote}
+              onChange={(e) => s.setFormNote(e.target.value)}
+              placeholder={t('shopping.notePlaceholder')}
+              className="rounded-xl border border-edge bg-surface-input px-3 py-2 text-body text-content placeholder:text-content-faint focus:outline-none focus:ring-2 focus:ring-accent"
+            />
+          </label>
+
+          {/* Linked Costs entry management */}
+          {s.editingItem && s.editingItem.budget_item_id != null && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-edge-faint bg-surface-secondary px-3 py-2.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <Receipt size={14} className="shrink-0 text-success" />
+                <span className="truncate text-caption font-medium text-content">
+                  {linkedBudget
+                    ? `${linkedBudget.name} · ${linkedBudget.total_price}${linkedBudget.currency ? ` ${linkedBudget.currency}` : ''}`
+                    : t('shopping.inBudget')}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {s.canLogExpense && linkedBudget && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const source = s.editingItem;
+                      s.closeItemModal();
+                      s.openEditExpense(linkedBudget, source ?? undefined);
+                    }}
+                    className="rounded-lg bg-surface-card px-2.5 py-1 text-caption font-medium text-content ring-1 ring-edge-faint hover:bg-surface-hover"
+                  >
+                    {t('common.edit')}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
-                    const source = s.editingItem;
-                    s.closeItemModal();
-                    s.openEditExpense(linkedBudget, source ?? undefined);
+                    const target = s.editingItem;
+                    if (target) {
+                      s.closeItemModal();
+                      void s.unlinkItemFromExpense(target);
+                    }
                   }}
-                  className="rounded-lg bg-surface-card px-2.5 py-1 text-caption font-medium text-content ring-1 ring-edge-faint hover:bg-surface-hover"
+                  className="inline-flex items-center gap-1 rounded-lg bg-surface-card px-2.5 py-1 text-caption font-medium text-content-muted ring-1 ring-edge-faint hover:bg-danger-soft hover:text-danger"
                 >
-                  {t('common.edit')}
+                  <Unlink size={12} />
+                  {t('shopping.expense.unlink')}
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  const target = s.editingItem;
-                  if (target) {
-                    s.closeItemModal();
-                    void s.unlinkItemFromExpense(target);
-                  }
-                }}
-                className="inline-flex items-center gap-1 rounded-lg bg-surface-card px-2.5 py-1 text-caption font-medium text-content-muted ring-1 ring-edge-faint hover:bg-danger-soft hover:text-danger"
-              >
-                <Unlink size={12} />
-                {t('shopping.expense.unlink')}
-              </button>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
-    </DialogShell>
+          )}
+        </div>
+      </DialogShell>
+
+      <NameDialog
+        open={namingCategory}
+        title={t('todo.addCategory')}
+        icon={ListPlus}
+        placeholder={t('todo.newCategory')}
+        confirmLabel={t('common.add')}
+        value={newCategoryName}
+        onChange={setNewCategoryName}
+        onConfirm={confirmNewCategory}
+        onClose={() => {
+          setNamingCategory(false);
+          setNewCategoryName('');
+        }}
+      />
+    </>
   );
 }
 

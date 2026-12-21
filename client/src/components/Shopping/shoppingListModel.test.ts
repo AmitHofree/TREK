@@ -65,9 +65,9 @@ describe('shoppingListModel', () => {
 
   it('derives sensible expense defaults for Costs logging', () => {
     expect(defaultCostCategoryForItems([item({ category: 'souvenirs' })])).toBe('shopping');
-    expect(defaultCostCategoryForItems([item({ category: 'drugstore' })])).toBe('health');
+    expect(defaultCostCategoryForItems([item({ category: 'drugstore' })])).toBe('shopping');
     expect(defaultCostCategoryForItems([item({ category: 'supermarket' }), item({ category: 'drinks' })])).toBe(
-      'groceries'
+      'shopping'
     );
 
     expect(defaultExpenseNameForItems([item({ name: 'Olive oil' })])).toBe('Olive oil');

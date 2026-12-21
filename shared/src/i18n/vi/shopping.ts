@@ -45,7 +45,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Đã thêm chi phí',
   'shopping.expense.error': 'Không thể ghi chi phí',
   'shopping.hideBought': 'Ẩn mục đã mua',
-  'shopping.categoryPlaceholder': 'Chưa phân loại (nhập để tự thêm)',
   'shopping.expense.editTitle': 'Sửa chi phí mua sắm',
   'shopping.expense.updated': 'Đã cập nhật chi phí',
   'shopping.expense.delete': 'Xóa chi phí',

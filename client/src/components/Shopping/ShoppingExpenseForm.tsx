@@ -1,5 +1,9 @@
-import { COST_CATEGORIES, type CostCategory } from '@trek/shared';
+import { type CostCategory } from '@trek/shared';
 import type { TripMember } from '../../types';
+import { avatarSrc } from '../../utils/avatarSrc';
+import { COST_CATEGORY_LIST } from '../Budget/costsCategories';
+import { CustomDatePicker } from '../shared/CustomDateTimePicker';
+import CustomSelect from '../shared/CustomSelect';
 
 export interface ShoppingExpenseFormProps {
   t: (key: string, params?: Record<string, string | number>) => string;
@@ -51,6 +55,27 @@ export function ShoppingExpenseForm({
   onCancel,
   onSubmit,
 }: Readonly<ShoppingExpenseFormProps>) {
+  const categoryOptions = COST_CATEGORY_LIST.map(({ key, labelKey, Icon, color }) => ({
+    value: key,
+    label: t(labelKey),
+    icon: <Icon size={14} style={{ color }} />,
+  }));
+
+  const payerOptions = tripMembers.map((m) => {
+    const src = m.avatar_url || avatarSrc(m.avatar);
+    return {
+      value: String(m.id),
+      label: m.username,
+      icon: src ? (
+        <img src={src} alt="" className="size-[18px] rounded-full object-cover" />
+      ) : (
+        <span className="inline-flex size-[18px] items-center justify-center rounded-full bg-surface-tertiary text-caption font-bold text-content-muted">
+          {m.username.charAt(0).toUpperCase()}
+        </span>
+      ),
+    };
+  });
+
   const fields = (
     <div className="flex flex-col gap-3">
       {itemCount > 0 && (
@@ -90,48 +115,40 @@ export function ShoppingExpenseForm({
             maxLength={3}
             value={currency}
             onChange={(e) => onCurrencyChange(e.target.value.toUpperCase())}
-            className={INPUT_CLASS}
+            className={`${INPUT_CLASS} uppercase`}
           />
         </label>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <label className="flex flex-col gap-1">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-1">
           <span className="text-caption font-medium text-content-secondary">{t('shopping.expense.category')}</span>
-          <select
+          <CustomSelect
+            ariaLabel={t('shopping.expense.category')}
             value={category}
-            onChange={(e) => onCategoryChange(e.target.value as CostCategory)}
-            className={INPUT_CLASS}
-          >
-            {COST_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
+            onChange={(v) => onCategoryChange(String(v) as CostCategory)}
+            options={categoryOptions}
+            size="sm"
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-1">
           <span className="text-caption font-medium text-content-secondary">{t('shopping.expense.date')}</span>
-          <input type="date" value={date} onChange={(e) => onDateChange(e.target.value)} className={INPUT_CLASS} />
-        </label>
+          <CustomDatePicker ariaLabel={t('shopping.expense.date')} value={date} onChange={onDateChange} />
+        </div>
       </div>
 
       {tripMembers.length > 0 && (
         <>
-          <label className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1">
             <span className="text-caption font-medium text-content-secondary">{t('shopping.expense.paidBy')}</span>
-            <select
-              value={payerId ?? ''}
-              onChange={(e) => onPayerIdChange(e.target.value ? Number(e.target.value) : null)}
-              className={INPUT_CLASS}
-            >
-              {tripMembers.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.username}
-                </option>
-              ))}
-            </select>
-          </label>
+            <CustomSelect
+              ariaLabel={t('shopping.expense.paidBy')}
+              value={payerId != null ? String(payerId) : ''}
+              onChange={(v) => onPayerIdChange(v ? Number(v) : null)}
+              options={payerOptions}
+              size="sm"
+            />
+          </div>
 
           <div className="flex flex-col gap-1">
             <span className="text-caption font-medium text-content-secondary">

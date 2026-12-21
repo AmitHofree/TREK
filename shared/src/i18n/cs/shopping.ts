@@ -49,7 +49,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Výdaj přidán do nákladů',
   'shopping.expense.error': 'Výdaj se nepodařilo uložit',
   'shopping.hideBought': 'Skrýt koupené',
-  'shopping.categoryPlaceholder': 'Bez kategorie (zadejte vlastní)',
   'shopping.expense.editTitle': 'Upravit nákupní výdaj',
   'shopping.expense.updated': 'Výdaj aktualizován',
   'shopping.expense.delete': 'Smazat výdaj',

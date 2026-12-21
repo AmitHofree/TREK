@@ -106,14 +106,8 @@ export function groupShoppingItems(
   });
 }
 
-export function defaultCostCategoryForItems(items: ShoppingItem[]): CostCategory {
-  const categories = new Set(items.map((i) => (i.category || '').toLowerCase()));
-  if (categories.size === 1) {
-    const only = [...categories][0];
-    if (only === 'souvenirs') return 'shopping';
-    if (only === 'drugstore') return 'health';
-  }
-  return 'groceries';
+export function defaultCostCategoryForItems(_items: ShoppingItem[]): CostCategory {
+  return 'shopping';
 }
 
 export function defaultExpenseNameForItems(items: ShoppingItem[]): string {

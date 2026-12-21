@@ -45,7 +45,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': '지출이 비용에 추가되었습니다',
   'shopping.expense.error': '지출을 기록할 수 없습니다',
   'shopping.hideBought': '구매한 항목 숨기기',
-  'shopping.categoryPlaceholder': '미분류 (직접 입력해 추가)',
   'shopping.expense.editTitle': '쇼핑 지출 편집',
   'shopping.expense.updated': '지출이 업데이트되었습니다',
   'shopping.expense.delete': '지출 삭제',

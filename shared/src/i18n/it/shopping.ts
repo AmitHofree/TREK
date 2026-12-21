@@ -47,7 +47,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Spesa aggiunta ai costi',
   'shopping.expense.error': 'Impossibile registrare la spesa',
   'shopping.hideBought': 'Nascondi acquistati',
-  'shopping.categoryPlaceholder': 'Senza categoria (scrivi per crearne una)',
   'shopping.expense.editTitle': 'Modifica spesa acquisti',
   'shopping.expense.updated': 'Spesa aggiornata',
   'shopping.expense.delete': 'Elimina spesa',

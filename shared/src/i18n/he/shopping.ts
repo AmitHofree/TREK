@@ -49,7 +49,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'ההוצאה נוספה לעלויות',
   'shopping.expense.error': 'לא ניתן לרשום את ההוצאה',
   'shopping.hideBought': 'הסתר פריטים שנקנו',
-  'shopping.categoryPlaceholder': 'ללא קטגוריה (הקלד להוספת קטגוריה משלך)',
   'shopping.expense.editTitle': 'עריכת הוצאת קניות',
   'shopping.expense.updated': 'ההוצאה עודכנה',
   'shopping.expense.delete': 'מחק הוצאה',

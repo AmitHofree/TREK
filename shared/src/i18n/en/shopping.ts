@@ -47,7 +47,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Expense added to Costs',
   'shopping.expense.error': 'Could not log expense',
   'shopping.hideBought': 'Hide bought',
-  'shopping.categoryPlaceholder': 'Uncategorized (type to add your own)',
   'shopping.expense.editTitle': 'Edit shopping expense',
   'shopping.expense.updated': 'Expense updated',
   'shopping.expense.delete': 'Delete expense',

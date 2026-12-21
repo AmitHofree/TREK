@@ -1,4 +1,5 @@
 import {
+  Check,
   ChevronDown,
   ChevronRight,
   Eye,
@@ -16,6 +17,7 @@ import { katColor } from '../../../../components/Packing/packingListPanel.helper
 import { ShoppingExpenseForm } from '../../../../components/Shopping/ShoppingExpenseForm';
 import { shoppingCategoryLabel } from '../../../../components/Shopping/shoppingListModel';
 import { useShoppingList } from '../../../../components/Shopping/useShoppingList';
+import { focusRevealedEditor } from '../../../../components/shared/dialogFocus';
 import { selectionHaptic } from '../../../../native/haptics';
 import MDancingTrek from '../../../components/MDancingTrek';
 import MSheet from '../../../components/MSheet';
@@ -24,7 +26,6 @@ import type { TripPlanner } from '../MTripShell';
 import {
   FIELD_CLS,
   FORM_LABEL_CLS,
-  FORM_PAIR_CLS,
   FormSheetBody,
   FormSheetFooter,
   FormSheetHeader,
@@ -357,13 +358,32 @@ function MShoppingCategoryCard({ group, s }: Readonly<{ group: ShoppingState['gr
 
 function MShoppingItemSheet({ s }: Readonly<{ s: ShoppingState }>) {
   const { t } = s;
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [categoryDraft, setCategoryDraft] = useState('');
   const linkedBudget =
     s.editingItem?.budget_item_id != null ? s.budgetById.get(s.editingItem.budget_item_id) : undefined;
+  const trimmedCat = s.formCategory.trim();
+
+  const confirmCategory = () => {
+    const trimmed = categoryDraft.trim();
+    if (trimmed) s.setFormCategory(trimmed);
+    setCategoryDraft('');
+    setAddingCategory(false);
+  };
+
+  const pillCls = (active: boolean) =>
+    `flex min-h-10 items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 text-caption font-semibold ${
+      active ? 'bg-m-act text-m-actfg' : 'border-m-rowbr bg-m-sheetop text-m-ink'
+    }`;
 
   return (
     <MSheet
       open={s.itemModalOpen}
-      onClose={s.closeItemModal}
+      onClose={() => {
+        setAddingCategory(false);
+        setCategoryDraft('');
+        s.closeItemModal();
+      }}
       form
       ariaLabel={s.editingItem ? t('shopping.editItem') : t('shopping.addItem')}
     >
@@ -371,7 +391,11 @@ function MShoppingItemSheet({ s }: Readonly<{ s: ShoppingState }>) {
         icon={ShoppingCart}
         title={s.editingItem ? t('shopping.editItem') : t('shopping.addItem')}
         closeLabel={t('common.close')}
-        onClose={s.closeItemModal}
+        onClose={() => {
+          setAddingCategory(false);
+          setCategoryDraft('');
+          s.closeItemModal();
+        }}
       />
       <FormSheetBody>
         <FormSheetSection>
@@ -388,61 +412,75 @@ function MShoppingItemSheet({ s }: Readonly<{ s: ShoppingState }>) {
               />
             </label>
 
-            <div className={FORM_PAIR_CLS}>
-              <label className="block space-y-1.5">
-                <span className={FORM_LABEL_CLS}>{t('shopping.quantity')}</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={9999}
-                  value={s.formQuantity}
-                  onChange={(e) => s.setFormQuantity(Math.max(1, Number.parseInt(e.target.value, 10) || 1))}
-                  className={FIELD_CLS}
-                />
-              </label>
+            <label className="block space-y-1.5">
+              <span className={FORM_LABEL_CLS}>{t('shopping.quantity')}</span>
+              <input
+                type="number"
+                min={1}
+                max={9999}
+                value={s.formQuantity}
+                onChange={(e) => s.setFormQuantity(Math.max(1, Number.parseInt(e.target.value, 10) || 1))}
+                className={FIELD_CLS}
+              />
+            </label>
 
-              <label className="block space-y-1.5">
-                <span className={FORM_LABEL_CLS}>{t('shopping.categoryLabel')}</span>
-                <input
-                  type="text"
-                  value={s.formCategory}
-                  onChange={(e) => s.setFormCategory(e.target.value)}
-                  placeholder={t('shopping.categoryPlaceholder')}
-                  className={FIELD_CLS}
-                />
-              </label>
-            </div>
-
-            {s.categories.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  aria-pressed={s.formCategory.trim() === ''}
-                  onClick={() => s.setFormCategory('')}
-                  className={`rounded-full px-3 py-1 text-caption font-semibold ${
-                    s.formCategory.trim() === '' ? 'bg-m-act text-m-actfg' : 'bg-m-ic text-m-ink'
-                  }`}
-                >
+            <div className="space-y-1.5">
+              <span className={FORM_LABEL_CLS}>{t('shopping.categoryLabel')}</span>
+              <div className="flex flex-wrap gap-[6px]">
+                <button type="button" onClick={() => s.setFormCategory('')} className={pillCls(trimmedCat === '')}>
                   {t('shopping.category.uncategorized')}
                 </button>
-                {s.categories.map((cat) => {
-                  const selected = s.formCategory.trim() === cat;
-                  return (
+                {s.categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => s.setFormCategory(cat)}
+                    className={pillCls(trimmedCat === cat)}
+                  >
+                    {shoppingCategoryLabel(cat, t)}
+                  </button>
+                ))}
+                {trimmedCat && !s.categories.includes(trimmedCat) && (
+                  <span className={pillCls(true)}>{shoppingCategoryLabel(trimmedCat, t)}</span>
+                )}
+                {!addingCategory ? (
+                  <button type="button" onClick={() => setAddingCategory(true)} className={pillCls(false)}>
+                    <Plus size={12} strokeWidth={2.2} />
+                    {t('todo.addCategory')}
+                  </button>
+                ) : (
+                  <div className="mt-1 flex w-full items-center gap-2">
+                    <input
+                      type="text"
+                      ref={focusRevealedEditor}
+                      value={categoryDraft}
+                      onChange={(e) => setCategoryDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          confirmCategory();
+                        }
+                        if (e.key === 'Escape') {
+                          setAddingCategory(false);
+                          setCategoryDraft('');
+                        }
+                      }}
+                      placeholder={t('todo.newCategory')}
+                      className={`${FIELD_CLS} flex-1`}
+                    />
                     <button
-                      key={cat}
                       type="button"
-                      aria-pressed={selected}
-                      onClick={() => s.setFormCategory(selected ? '' : cat)}
-                      className={`rounded-full px-3 py-1 text-caption font-semibold ${
-                        selected ? 'bg-m-act text-m-actfg' : 'bg-m-ic text-m-ink'
-                      }`}
+                      onClick={confirmCategory}
+                      disabled={!categoryDraft.trim()}
+                      aria-label={t('common.add')}
+                      className="flex h-10 w-10 flex-none items-center justify-center rounded-[12px] bg-m-act text-m-actfg disabled:opacity-40"
                     >
-                      {shoppingCategoryLabel(cat, t)}
+                      <Check size={15} strokeWidth={2.4} />
                     </button>
-                  );
-                })}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
 
             <label className="block space-y-1.5">
               <span className={FORM_LABEL_CLS}>{t('shopping.noteLabel')}</span>

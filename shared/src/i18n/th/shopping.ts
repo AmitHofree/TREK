@@ -45,7 +45,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'เพิ่มค่าใช้จ่ายแล้ว',
   'shopping.expense.error': 'ไม่สามารถบันทึกค่าใช้จ่ายได้',
   'shopping.hideBought': 'ซ่อนรายการที่ซื้อแล้ว',
-  'shopping.categoryPlaceholder': 'ไม่มีหมวดหมู่ (พิมพ์เพื่อเพิ่มเอง)',
   'shopping.expense.editTitle': 'แก้ไขค่าใช้จ่ายการซื้อของ',
   'shopping.expense.updated': 'อัปเดตค่าใช้จ่ายแล้ว',
   'shopping.expense.delete': 'ลบค่าใช้จ่าย',

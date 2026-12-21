@@ -47,7 +47,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Το έξοδο προστέθηκε στα έξοδα',
   'shopping.expense.error': 'Δεν ήταν δυνατή η καταχώριση του εξόδου',
   'shopping.hideBought': 'Απόκρυψη αγορασμένων',
-  'shopping.categoryPlaceholder': 'Χωρίς κατηγορία (πληκτρολογήστε δική σας)',
   'shopping.expense.editTitle': 'Επεξεργασία εξόδου αγορών',
   'shopping.expense.updated': 'Το έξοδο ενημερώθηκε',
   'shopping.expense.delete': 'Διαγραφή εξόδου',

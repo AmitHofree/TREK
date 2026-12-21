@@ -47,7 +47,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Xərc büdcəyə əlavə edildi',
   'shopping.expense.error': 'Xərc yadda saxlanıla bilmədi',
   'shopping.hideBought': 'Alınanları gizlət',
-  'shopping.categoryPlaceholder': 'Kateqoriyasız (öz kateqoriyanı yaz)',
   'shopping.expense.editTitle': 'Alış-veriş xərcini redaktə et',
   'shopping.expense.updated': 'Xərc yeniləndi',
   'shopping.expense.delete': 'Xərci sil',

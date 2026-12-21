@@ -51,7 +51,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Витрату додано до бюджету',
   'shopping.expense.error': 'Не вдалося зберегти витрату',
   'shopping.hideBought': 'Сховати куплені',
-  'shopping.categoryPlaceholder': 'Без категорії (введіть власну)',
   'shopping.expense.editTitle': 'Редагувати витрату на покупки',
   'shopping.expense.updated': 'Витрату оновлено',
   'shopping.expense.delete': 'Видалити витрату',

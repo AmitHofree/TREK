@@ -45,7 +45,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Pengeluaran ditambahkan ke Biaya',
   'shopping.expense.error': 'Gagal mencatat pengeluaran',
   'shopping.hideBought': 'Sembunyikan yang dibeli',
-  'shopping.categoryPlaceholder': 'Tanpa kategori (ketik untuk menambah sendiri)',
   'shopping.expense.editTitle': 'Edit pengeluaran belanja',
   'shopping.expense.updated': 'Pengeluaran diperbarui',
   'shopping.expense.delete': 'Hapus pengeluaran',

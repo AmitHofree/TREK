@@ -146,7 +146,7 @@ describe('Shopping list REST API & MCP end-to-end', () => {
         member_ids: [user.id, member.id],
       })
       .expect(201);
-    expect(budgetRes.body.budgetItem).toMatchObject({ total_price: 18.5, category: 'groceries' });
+    expect(budgetRes.body.budgetItem).toMatchObject({ total_price: 18.5, category: 'shopping' });
     expect(budgetRes.body.items).toHaveLength(2);
     for (const linked of budgetRes.body.items) {
       expect(linked.checked).toBe(true);
@@ -297,7 +297,7 @@ describe('Shopping list REST API & MCP end-to-end', () => {
       });
       expect(logged.ok).toBe(true);
       if (logged.ok) {
-        expect(logged.data.budgetItem).toMatchObject({ name: 'Sunscreen', category: 'health', total_price: 12.9 });
+        expect(logged.data.budgetItem).toMatchObject({ name: 'Sunscreen', category: 'shopping', total_price: 12.9 });
       }
 
       // Unlink shopping item from logged expense via MCP (keeps expense in Costs)

@@ -47,7 +47,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Uitgave toegevoegd aan kosten',
   'shopping.expense.error': 'Uitgave opslaan mislukt',
   'shopping.hideBought': 'Gekochte verbergen',
-  'shopping.categoryPlaceholder': 'Zonder categorie (typ om toe te voegen)',
   'shopping.expense.editTitle': 'Boodschappenuitgave bewerken',
   'shopping.expense.updated': 'Uitgave bijgewerkt',
   'shopping.expense.delete': 'Uitgave verwijderen',

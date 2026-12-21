@@ -47,7 +47,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Utgift tillagd i kostnader',
   'shopping.expense.error': 'Kunde inte spara utgiften',
   'shopping.hideBought': 'Dölj köpta',
-  'shopping.categoryPlaceholder': 'Okategoriserad (skriv för att lägga till egen)',
   'shopping.expense.editTitle': 'Redigera inköpsutgift',
   'shopping.expense.updated': 'Utgift uppdaterad',
   'shopping.expense.delete': 'Ta bort utgift',

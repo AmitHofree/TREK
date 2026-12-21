@@ -47,7 +47,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Gider masraflara eklendi',
   'shopping.expense.error': 'Gider kaydedilemedi',
   'shopping.hideBought': 'Alınanları gizle',
-  'shopping.categoryPlaceholder': 'Kategorisiz (kendi kategorini yaz)',
   'shopping.expense.editTitle': 'Alışveriş harcamasını düzenle',
   'shopping.expense.updated': 'Harcama güncellendi',
   'shopping.expense.delete': 'Harcamayı sil',

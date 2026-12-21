@@ -18,14 +18,8 @@ import type {
   TrekWsTripEventName,
 } from '@trek/shared';
 
-function defaultBudgetCategory(items: ShoppingItem[]): CostCategory {
-  const categories = new Set(items.map((i) => (i.category || '').toLowerCase()));
-  if (categories.size === 1) {
-    const only = [...categories][0];
-    if (only === 'souvenirs') return 'shopping';
-    if (only === 'drugstore') return 'health';
-  }
-  return 'groceries';
+function defaultBudgetCategory(): CostCategory {
+  return 'shopping';
 }
 
 function defaultExpenseName(items: ShoppingItem[]): string {
@@ -99,7 +93,7 @@ export class ShoppingBudgetService {
 
     const budgetInput = {
       name: data.name || defaultExpenseName(items),
-      category: data.category ?? defaultBudgetCategory(items),
+      category: data.category ?? defaultBudgetCategory(),
       total_price: data.total_price,
       currency: data.currency ? data.currency.toUpperCase() : null,
       expense_date: data.expense_date ?? null,

@@ -51,7 +51,6 @@ const shopping: TranslationStrings = {
   'shopping.expense.logged': 'Wydatek dodany do kosztów',
   'shopping.expense.error': 'Nie udało się zapisać wydatku',
   'shopping.hideBought': 'Ukryj kupione',
-  'shopping.categoryPlaceholder': 'Bez kategorii (wpisz, aby dodać własną)',
   'shopping.expense.editTitle': 'Edytuj wydatek zakupowy',
   'shopping.expense.updated': 'Wydatek zaktualizowany',
   'shopping.expense.delete': 'Usuń wydatek',

@@ -47,9 +47,17 @@ describe('ShoppingListPanel', () => {
     rerender(<ShoppingListPanel tripId={10} items={[]} addItemSignal={1} />);
     const dialog = await screen.findByRole('dialog');
     fireEvent.change(screen.getByPlaceholderText('Add an item to buy…'), { target: { value: 'Headlamp' } });
-    fireEvent.change(screen.getByPlaceholderText('Uncategorized (type to add your own)'), {
+    fireEvent.click(screen.getByRole('button', { name: 'Add list' }));
+    const nameInput = await screen.findByPlaceholderText('List name');
+    fireEvent.change(nameInput, {
       target: { value: 'Camping gear' },
     });
+    const nameDialog = nameInput.closest('[role="dialog"]');
+    const confirmBtn = Array.from(nameDialog?.querySelectorAll('button') ?? []).find(
+      (b) => b.textContent?.trim() === 'Add'
+    );
+    expect(confirmBtn).toBeDefined();
+    if (confirmBtn) fireEvent.click(confirmBtn);
     const submitBtn = Array.from(dialog.querySelectorAll('button')).find((b) => b.getAttribute('type') === 'submit');
     expect(submitBtn).toBeDefined();
     if (submitBtn) fireEvent.click(submitBtn);
@@ -64,9 +72,18 @@ describe('ShoppingListPanel', () => {
     });
   });
 
+  it('pre-selects Shopping category when logging a new shopping expense', async () => {
+    const items = [buildItem({ id: 1, name: 'Apples', category: 'supermarket', checked: false })];
+    render(<ShoppingListPanel tripId={10} items={items} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log as expense' }));
+    expect(await screen.findByText('Log shopping expense')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Category' })).toHaveTextContent('Shopping');
+  });
+
   it('supports Hide bought toggle and editing/rescinding a logged Costs expense', async () => {
     const updateBudgetSpy = vi.fn(
-      async () => ({ id: 9, trip_id: 10, name: 'Olive oil', category: 'groceries', total_price: 15 }) as BudgetItem
+      async () => ({ id: 9, trip_id: 10, name: 'Olive oil', category: 'shopping', total_price: 15 }) as BudgetItem
     );
     const deleteBudgetSpy = vi.fn(async () => undefined);
     const updateShoppingSpy = vi.fn(async () => buildItem({ id: 1, checked: true, budget_item_id: null }));
@@ -74,7 +91,7 @@ describe('ShoppingListPanel', () => {
       id: 9,
       trip_id: 10,
       name: 'Olive oil',
-      category: 'groceries',
+      category: 'shopping',
       total_price: 12.5,
       currency: 'EUR',
       sort_order: 0,
