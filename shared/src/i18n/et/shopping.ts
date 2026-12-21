@@ -53,6 +53,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'Kulu eemaldati kuludest',
   'shopping.expense.unlink': 'Eemalda seos',
   'shopping.expense.unlinked': 'Seos kuludega eemaldatud',
+  'shopping.addCategory': 'Lisa kategooria',
+  'shopping.newCategoryPlaceholder': 'Kategooria nimi',
 };
 
 export default shopping;

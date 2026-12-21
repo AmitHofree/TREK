@@ -53,6 +53,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'Xərc Xərclərdən silindi',
   'shopping.expense.unlink': 'Əlaqəni ayır',
   'shopping.expense.unlinked': 'Xərclərdən ayrıldı',
+  'shopping.addCategory': 'Kateqoriya əlavə et',
+  'shopping.newCategoryPlaceholder': 'Kateqoriya adı',
 };
 
 export default shopping;

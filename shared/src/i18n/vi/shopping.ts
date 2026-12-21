@@ -51,6 +51,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'Đã xóa chi phí khỏi Chi tiêu',
   'shopping.expense.unlink': 'Bỏ liên kết',
   'shopping.expense.unlinked': 'Đã bỏ liên kết với Chi tiêu',
+  'shopping.addCategory': 'Thêm danh mục',
+  'shopping.newCategoryPlaceholder': 'Tên danh mục',
 };
 
 export default shopping;

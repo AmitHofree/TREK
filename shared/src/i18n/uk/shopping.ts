@@ -57,6 +57,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'Витрату видалено з «Витрат»',
   'shopping.expense.unlink': 'Відв’язати',
   'shopping.expense.unlinked': 'Відв’язано від «Витрат»',
+  'shopping.addCategory': 'Додати категорію',
+  'shopping.newCategoryPlaceholder': 'Назва категорії',
 };
 
 export default shopping;

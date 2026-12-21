@@ -55,6 +55,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'Výdaj odstraněn z Nákladů',
   'shopping.expense.unlink': 'Odpojit',
   'shopping.expense.unlinked': 'Odpojeno od Nákladů',
+  'shopping.addCategory': 'Přidat kategorii',
+  'shopping.newCategoryPlaceholder': 'Název kategorie',
 };
 
 export default shopping;

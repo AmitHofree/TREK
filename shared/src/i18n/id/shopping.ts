@@ -51,6 +51,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'Pengeluaran dihapus dari Biaya',
   'shopping.expense.unlink': 'Putuskan tautan',
   'shopping.expense.unlinked': 'Tautan dari Biaya diputuskan',
+  'shopping.addCategory': 'Tambah kategori',
+  'shopping.newCategoryPlaceholder': 'Nama kategori',
 };
 
 export default shopping;

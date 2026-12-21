@@ -51,6 +51,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': '已從費用中移除此支出',
   'shopping.expense.unlink': '取消關聯',
   'shopping.expense.unlinked': '已取消與費用的關聯',
+  'shopping.addCategory': '新增分類',
+  'shopping.newCategoryPlaceholder': '分類名稱',
 };
 
 export default shopping;

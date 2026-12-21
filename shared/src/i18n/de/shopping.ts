@@ -53,6 +53,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'Ausgabe aus Kosten entfernt',
   'shopping.expense.unlink': 'Verknüpfung lösen',
   'shopping.expense.unlinked': 'Verknüpfung mit Kosten gelöst',
+  'shopping.addCategory': 'Kategorie hinzufügen',
+  'shopping.newCategoryPlaceholder': 'Kategoriename',
 };
 
 export default shopping;

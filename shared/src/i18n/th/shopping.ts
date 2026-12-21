@@ -51,6 +51,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'ลบค่าใช้จ่ายออกจากค่าใช้จ่ายแล้ว',
   'shopping.expense.unlink': 'ยกเลิกการเชื่อมโยง',
   'shopping.expense.unlinked': 'ยกเลิกการเชื่อมโยงกับค่าใช้จ่ายแล้ว',
+  'shopping.addCategory': 'เพิ่มหมวดหมู่',
+  'shopping.newCategoryPlaceholder': 'ชื่อหมวดหมู่',
 };
 
 export default shopping;

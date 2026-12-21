@@ -51,6 +51,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': '비용에서 지출을 삭제했습니다',
   'shopping.expense.unlink': '연결 해제',
   'shopping.expense.unlinked': '비용 연결이 해제되었습니다',
+  'shopping.addCategory': '카테고리 추가',
+  'shopping.newCategoryPlaceholder': '카테고리 이름',
 };
 
 export default shopping;

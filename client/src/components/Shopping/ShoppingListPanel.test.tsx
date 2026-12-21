@@ -47,8 +47,8 @@ describe('ShoppingListPanel', () => {
     rerender(<ShoppingListPanel tripId={10} items={[]} addItemSignal={1} />);
     const dialog = await screen.findByRole('dialog');
     fireEvent.change(screen.getByPlaceholderText('Add an item to buy…'), { target: { value: 'Headlamp' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Add list' }));
-    const nameInput = await screen.findByPlaceholderText('List name');
+    fireEvent.click(screen.getByRole('button', { name: 'Add category' }));
+    const nameInput = await screen.findByPlaceholderText('Category name');
     fireEvent.change(nameInput, {
       target: { value: 'Camping gear' },
     });

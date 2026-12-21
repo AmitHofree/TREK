@@ -53,6 +53,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'Το έξοδο αφαιρέθηκε από τα Έξοδα',
   'shopping.expense.unlink': 'Αποσύνδεση',
   'shopping.expense.unlinked': 'Αποσυνδέθηκε από τα Έξοδα',
+  'shopping.addCategory': 'Προσθήκη κατηγορίας',
+  'shopping.newCategoryPlaceholder': 'Όνομα κατηγορίας',
 };
 
 export default shopping;

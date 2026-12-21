@@ -51,6 +51,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': '費用から支出を削除しました',
   'shopping.expense.unlink': 'リンク解除',
   'shopping.expense.unlinked': '費用とのリンクを解除しました',
+  'shopping.addCategory': 'カテゴリーを追加',
+  'shopping.newCategoryPlaceholder': 'カテゴリー名',
 };
 
 export default shopping;

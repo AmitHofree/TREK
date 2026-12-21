@@ -53,6 +53,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'Spesa rimossa dai Costi',
   'shopping.expense.unlink': 'Scollega',
   'shopping.expense.unlinked': 'Scollegato dai Costi',
+  'shopping.addCategory': 'Aggiungi categoria',
+  'shopping.newCategoryPlaceholder': 'Nome categoria',
 };
 
 export default shopping;

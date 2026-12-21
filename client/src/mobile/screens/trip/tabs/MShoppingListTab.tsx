@@ -446,7 +446,7 @@ function MShoppingItemSheet({ s }: Readonly<{ s: ShoppingState }>) {
                 {!addingCategory ? (
                   <button type="button" onClick={() => setAddingCategory(true)} className={pillCls(false)}>
                     <Plus size={12} strokeWidth={2.2} />
-                    {t('todo.addCategory')}
+                    {t('shopping.addCategory')}
                   </button>
                 ) : (
                   <div className="mt-1 flex w-full items-center gap-2">
@@ -465,7 +465,7 @@ function MShoppingItemSheet({ s }: Readonly<{ s: ShoppingState }>) {
                           setCategoryDraft('');
                         }
                       }}
-                      placeholder={t('todo.newCategory')}
+                      placeholder={t('shopping.newCategoryPlaceholder')}
                       className={`${FIELD_CLS} flex-1`}
                     />
                     <button

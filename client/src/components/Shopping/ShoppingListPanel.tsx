@@ -531,11 +531,11 @@ function ShoppingItemDialog({ s }: Readonly<{ s: ShoppingState }>) {
                     size="sm"
                   />
                 </div>
-                <Tooltip label={t('todo.addCategory')}>
+                <Tooltip label={t('shopping.addCategory')}>
                   <button
                     type="button"
                     onClick={() => setNamingCategory(true)}
-                    aria-label={t('todo.addCategory')}
+                    aria-label={t('shopping.addCategory')}
                     className="trek-form-square grid flex-none place-items-center rounded-[10px] border border-edge bg-surface-input text-content-muted hover:bg-surface-hover"
                   >
                     <Plus size={14} />
@@ -603,9 +603,9 @@ function ShoppingItemDialog({ s }: Readonly<{ s: ShoppingState }>) {
 
       <NameDialog
         open={namingCategory}
-        title={t('todo.addCategory')}
+        title={t('shopping.addCategory')}
         icon={ListPlus}
-        placeholder={t('todo.newCategory')}
+        placeholder={t('shopping.newCategoryPlaceholder')}
         confirmLabel={t('common.add')}
         value={newCategoryName}
         onChange={setNewCategoryName}

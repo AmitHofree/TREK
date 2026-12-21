@@ -55,6 +55,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'ההוצאה הוסרה מהעלויות',
   'shopping.expense.unlink': 'נתק קישור',
   'shopping.expense.unlinked': 'הקישור לעלויות נותק',
+  'shopping.addCategory': 'הוספת קטגוריה',
+  'shopping.newCategoryPlaceholder': 'שם הקטגוריה',
 };
 
 export default shopping;

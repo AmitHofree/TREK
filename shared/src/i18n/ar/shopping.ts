@@ -61,6 +61,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'تمت إزالة المصروف من التكاليف',
   'shopping.expense.unlink': 'إلغاء الربط',
   'shopping.expense.unlinked': 'تم إلغاء الربط بالتكاليف',
+  'shopping.addCategory': 'إضافة فئة',
+  'shopping.newCategoryPlaceholder': 'اسم الفئة',
 };
 
 export default shopping;

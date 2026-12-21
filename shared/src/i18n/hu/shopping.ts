@@ -53,6 +53,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'Kiadás eltávolítva a Költségekből',
   'shopping.expense.unlink': 'Leválasztás',
   'shopping.expense.unlinked': 'Leválasztva a Költségekről',
+  'shopping.addCategory': 'Kategória hozzáadása',
+  'shopping.newCategoryPlaceholder': 'Kategória neve',
 };
 
 export default shopping;

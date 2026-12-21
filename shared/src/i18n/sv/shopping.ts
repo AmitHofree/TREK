@@ -53,6 +53,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'Utgift borttagen från Kostnader',
   'shopping.expense.unlink': 'Ta bort länk',
   'shopping.expense.unlinked': 'Bortkopplad från Kostnader',
+  'shopping.addCategory': 'Lägg till kategori',
+  'shopping.newCategoryPlaceholder': 'Kategorinamn',
 };
 
 export default shopping;

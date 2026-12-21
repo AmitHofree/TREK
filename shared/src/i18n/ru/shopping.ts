@@ -57,6 +57,8 @@ const shopping: TranslationStrings = {
   'shopping.expense.deleted': 'Расход удалён из «Расходов»',
   'shopping.expense.unlink': 'Отвязать',
   'shopping.expense.unlinked': 'Отвязано от «Расходов»',
+  'shopping.addCategory': 'Добавить категорию',
+  'shopping.newCategoryPlaceholder': 'Название категории',
 };
 
 export default shopping;
