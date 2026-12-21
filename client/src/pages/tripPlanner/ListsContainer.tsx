@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { PackageCheck, ListTodo, ListPlus, Plus } from 'lucide-react'
+import { PackageCheck, ListTodo, ListPlus, Plus, ShoppingCart } from 'lucide-react'
 import PackingListsMenu from '../../components/Packing/PackingListsMenu'
 import { usePackingSortPreference } from '../../components/Packing/usePackingListPanel'
 import { packingProgress, packingViewItems } from '../../components/Packing/packingListModel'
@@ -8,15 +8,28 @@ import { useAuthStore } from '../../store/authStore'
 import { useTripStore } from '../../store/tripStore'
 import { useCanDo } from '../../store/permissionsStore'
 import { useListsSubTab } from '../../hooks/useListsSubTab'
-import type { PackingItem, TodoItem } from '../../types'
-import { PackingListPanel, TodoListPanel } from './plannerLazy'
+import type { PackingItem, ShoppingItem, TodoItem, TripMember } from '../../types'
+import { PackingListPanel, ShoppingListPanel, TodoListPanel } from './plannerLazy'
 import { LazyPanel } from './LazyPanel'
 
-export function ListsContainer({ tripId, packingItems, todoItems }: Readonly<{ tripId: number; packingItems: PackingItem[]; todoItems: TodoItem[] }>) {
+export function ListsContainer({
+  tripId,
+  packingItems,
+  todoItems,
+  shoppingItems: shoppingItemsProp,
+  members = [],
+}: Readonly<{
+  tripId: number
+  packingItems: PackingItem[]
+  todoItems: TodoItem[]
+  shoppingItems?: ShoppingItem[]
+  members?: TripMember[]
+}>) {
   const [subTab, setSubTabPersist] = useListsSubTab(tripId)
   const [importPackingSignal, setImportPackingSignal] = useState(0)
   const [addCategorySignal, setAddCategorySignal] = useState(0)
   const [saveTemplateSignal, setSaveTemplateSignal] = useState(0)
+  const [addShoppingSignal, setAddShoppingSignal] = useState(0)
   const [addTodoSignal, setAddTodoSignal] = useState(0)
   const [packingView, setPackingView] = useState<'common' | 'personal'>('common')
   // The Lists menu sets these; the panel below reads them.
@@ -28,10 +41,13 @@ export function ListsContainer({ tripId, packingItems, todoItems }: Readonly<{ t
   const { t } = useTranslation()
   const isAdmin = useAuthStore(s => s.user?.role === 'admin')
   const trip = useTripStore(s => s.trip)
+  const storeShoppingItems = useTripStore(s => s.shoppingItems)
+  const shoppingItems = shoppingItemsProp ?? storeShoppingItems
   const canEditPacking = useCanDo()('packing_edit', trip)
 
   const tabs = [
     { id: 'packing' as const, label: t('todo.subtab.packing'), icon: PackageCheck, count: packingItems.length },
+    { id: 'shopping' as const, label: t('todo.subtab.shopping'), icon: ShoppingCart, count: shoppingItems.length },
     { id: 'todo' as const, label: t('todo.subtab.todo'), icon: ListTodo, count: todoItems.length },
   ]
 
@@ -104,6 +120,21 @@ export function ListsContainer({ tripId, packingItems, todoItems }: Readonly<{ t
               </div>
             )
           })()}
+          {subTab === 'shopping' && canEditPacking && (
+            <button type="button" onClick={() => setAddShoppingSignal(s => s + 1)}
+              className="hover:opacity-[0.88] bg-accent text-accent-text"
+              style={{
+                appearance: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                padding: '9px 14px', borderRadius: 10, fontSize: 'calc(13px * var(--fs-scale-body, 1))', fontWeight: 500,
+                flexShrink: 0,
+                marginInlineStart: 'auto',
+              }}
+            >
+              <Plus size={14} strokeWidth={2.5} />
+              <span className="hidden sm:inline">{t('shopping.addItem')}</span>
+            </button>
+          )}
           {subTab === 'todo' && (
             <button type="button" onClick={() => setAddTodoSignal(s => s + 1)}
               className="hover:opacity-[0.88] bg-accent text-accent-text"
@@ -126,6 +157,11 @@ export function ListsContainer({ tripId, packingItems, todoItems }: Readonly<{ t
           <LazyPanel id="packing">
             <PackingListPanel tripId={tripId} items={packingItems} openImportSignal={importPackingSignal} addCategorySignal={addCategorySignal} saveTemplateSignal={saveTemplateSignal} inlineHeader={false} view={packingView} onViewChange={setPackingView}
               sort={packingSort} hideDone={hideDone} clearCheckedSignal={clearCheckedSignal} openBagsSignal={openBagsSignal} />
+          </LazyPanel>
+        )}
+        {subTab === 'shopping' && (
+          <LazyPanel id="shopping">
+            <ShoppingListPanel tripId={tripId} items={shoppingItems} tripMembers={members} addItemSignal={addShoppingSignal} />
           </LazyPanel>
         )}
         {subTab === 'todo' && (

@@ -7,6 +7,7 @@ const oauth: TranslationStrings = {
   'oauth.scope.group.atlas': 'Atlas',
   'oauth.scope.group.packing': 'Csomagolás',
   'oauth.scope.group.todos': 'Feladatok',
+  'oauth.scope.group.shopping': 'Bevásárlás',
   'oauth.scope.group.budget': 'Költségvetés',
   'oauth.scope.group.reservations': 'Foglalások',
   'oauth.scope.group.collab': 'Együttműködés',
@@ -46,6 +47,12 @@ const oauth: TranslationStrings = {
   'oauth.scope.todos:read.description': 'Utazás feladatai és kategória-hozzárendelések olvasása',
   'oauth.scope.todos:write.label': 'Feladatlisták kezelése',
   'oauth.scope.todos:write.description': 'Feladatok létrehozása, frissítése, jelölése, törlése és átrendezése',
+  'oauth.scope.shopping:read.label': 'Bevásárlólisták megtekintése',
+  'oauth.scope.shopping:read.description':
+    'Az utazási bevásárlólista tételeinek, mennyiségeinek, kategóriáinak és állapotának olvasása',
+  'oauth.scope.shopping:write.label': 'Bevásárlólisták kezelése',
+  'oauth.scope.shopping:write.description':
+    'Bevásárlólista-tételek hozzáadása, módosítása, pipálása, törlése, rendezése és ürítése',
   'oauth.scope.budget:read.label': 'Költségvetés megtekintése',
   'oauth.scope.budget:read.description': 'Költségvetési tételek és kiadások részletezésének olvasása',
   'oauth.scope.budget:write.label': 'Költségvetés kezelése',

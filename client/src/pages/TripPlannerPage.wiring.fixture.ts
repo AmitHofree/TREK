@@ -32,6 +32,7 @@ function tripDataState(): HookState {
     assignments: { '7': [buildAssignment({ id: 10, day_id: 7, place, order_index: 0 })] },
     packingItems: [],
     todoItems: [],
+    shoppingItems: [],
     categories: [],
     reservations: [],
     budgetItems: [],

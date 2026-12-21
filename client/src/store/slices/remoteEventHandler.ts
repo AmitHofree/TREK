@@ -1,7 +1,7 @@
 import type { StoreApi } from 'zustand'
 import type { TrekWsTripEventName } from '@trek/shared'
 import type { TripStoreState } from '../tripStore'
-import type { Assignment, AssignmentParticipant, Place, Day, DayNote, PackingItem, TodoItem, BudgetItem, BudgetItemMember, Reservation, Trip, TripFile, WebSocketEvent } from '../../types'
+import type { Assignment, AssignmentParticipant, Place, Day, DayNote, PackingItem, TodoItem, ShoppingItem, BudgetItem, BudgetItemMember, Reservation, Trip, TripFile, WebSocketEvent } from '../../types'
 import { offlineDb } from '../../db/offlineDb'
 import { useAuthStore } from '../authStore'
 import { mergeAssignmentPlace } from './placesSlice'
@@ -208,11 +208,36 @@ export const DEXIE_WRITERS: Partial<Record<TrekWsTripEventName, DexieWriter>> = 
     await offlineDb.todoItems.bulkPut(state.todoItems)
   },
 
+  // ── Shopping ─────────────────────────────────────────────────────────────
+  'shopping:created': async payload => {
+    await offlineDb.shoppingItems.put(payload.item as ShoppingItem)
+  },
+  'shopping:batch-created': async payload => {
+    const items = payload.items as ShoppingItem[] | undefined
+    if (Array.isArray(items) && items.length > 0) await offlineDb.shoppingItems.bulkPut(items)
+  },
+  'shopping:updated': async payload => {
+    await offlineDb.shoppingItems.put(payload.item as ShoppingItem)
+  },
+  'shopping:deleted': async payload => {
+    await offlineDb.shoppingItems.delete(payload.itemId as number)
+  },
+  'shopping:reordered': async (_payload, state) => {
+    await offlineDb.shoppingItems.bulkPut(state.shoppingItems)
+  },
+  'shopping:cleared': async payload => {
+    const ids = payload.deletedIds as number[] | undefined
+    if (Array.isArray(ids) && ids.length > 0) await offlineDb.shoppingItems.bulkDelete(ids)
+  },
+
   // ── Budget ───────────────────────────────────────────────────────────────
   'budget:created': putBudgetItem,
   'budget:updated': putBudgetItem,
-  'budget:deleted': async payload => {
-    await offlineDb.budgetItems.delete(payload.itemId as number)
+  'budget:deleted': async (payload, state) => {
+    const budgetId = payload.itemId as number
+    await offlineDb.budgetItems.delete(budgetId)
+    const unlinked = state.shoppingItems.filter(i => i.budget_item_id === null)
+    if (unlinked.length > 0) await offlineDb.shoppingItems.bulkPut(unlinked)
   },
   'budget:members-updated': putCanonicalBudgetItem,
   'budget:member-paid-updated': putCanonicalBudgetItem,
@@ -527,6 +552,38 @@ export const STATE_APPLIERS: Partial<Record<TrekWsTripEventName, StateApplier>> 
     return todoItems ? { todoItems } : {}
   },
 
+  // Shopping
+  'shopping:created': (payload, state) => {
+    const item = payload.item as ShoppingItem
+    if (state.shoppingItems.some(i => i.id === item.id)) return {}
+    return { shoppingItems: [...state.shoppingItems, item] }
+  },
+  'shopping:batch-created': (payload, state) => {
+    const incoming = (payload.items as ShoppingItem[] | undefined) ?? []
+    if (incoming.length === 0) return {}
+    const existing = new Set(state.shoppingItems.map(i => i.id))
+    const fresh = incoming.filter(i => !existing.has(i.id))
+    return fresh.length > 0 ? { shoppingItems: [...state.shoppingItems, ...fresh] } : {}
+  },
+  'shopping:updated': (payload, state) => {
+    const item = payload.item as ShoppingItem
+    return {
+      shoppingItems: state.shoppingItems.map(i => i.id === item.id ? item : i),
+    }
+  },
+  'shopping:deleted': (payload, state) => ({
+    shoppingItems: state.shoppingItems.filter(i => i.id !== payload.itemId),
+  }),
+  'shopping:reordered': (payload, state) => {
+    const shoppingItems = inEventOrder(state.shoppingItems, payload.orderedIds)
+    return shoppingItems ? { shoppingItems } : {}
+  },
+  'shopping:cleared': (payload, state) => {
+    const ids = new Set((payload.deletedIds as number[] | undefined) ?? [])
+    if (ids.size === 0) return {}
+    return { shoppingItems: state.shoppingItems.filter(i => !ids.has(i.id)) }
+  },
+
   // Budget
   'budget:created': (payload, state) => {
     if (state.budgetItems.some(i => i.id === (payload.item as BudgetItem).id)) return {}
@@ -537,6 +594,13 @@ export const STATE_APPLIERS: Partial<Record<TrekWsTripEventName, StateApplier>> 
   }),
   'budget:deleted': (payload, state) => ({
     budgetItems: state.budgetItems.filter(i => i.id !== payload.itemId),
+    ...(state.shoppingItems.some(i => i.budget_item_id === payload.itemId)
+      ? {
+          shoppingItems: state.shoppingItems.map(i =>
+            i.budget_item_id === payload.itemId ? { ...i, budget_item_id: null } : i
+          ),
+        }
+      : {}),
   }),
   'budget:members-updated': (payload, state) => ({
     budgetItems: state.budgetItems.map(i =>

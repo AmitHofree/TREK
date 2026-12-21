@@ -1,3 +1,4 @@
+import { offlineDb } from '../../db/offlineDb'
 import { budgetRepo } from '../../repo/budgetRepo'
 import type { StoreApi } from 'zustand'
 import type { TripStoreState } from '../tripStore'
@@ -75,11 +76,28 @@ export const createBudgetSlice = (set: SetState, get: GetState): BudgetSlice => 
 
   deleteBudgetItem: async (tripId, id) => {
     const prev = get().budgetItems
-    set(state => ({ budgetItems: state.budgetItems.filter(item => item.id !== id) }))
+    const prevShopping = get().shoppingItems
+    const hasLinkedShopping = prevShopping.some(item => item.budget_item_id === id)
+    set(state => ({
+      budgetItems: state.budgetItems.filter(item => item.id !== id),
+      ...(hasLinkedShopping
+        ? {
+            shoppingItems: state.shoppingItems.map(item =>
+              item.budget_item_id === id ? { ...item, budget_item_id: null } : item
+            ),
+          }
+        : {}),
+    }))
     try {
       await budgetRepo.delete(tripId, id)
+      if (hasLinkedShopping) {
+        const updated = get().shoppingItems.filter(item =>
+          prevShopping.some(old => old.id === item.id && old.budget_item_id === id)
+        )
+        if (updated.length > 0) await offlineDb.shoppingItems.bulkPut(updated)
+      }
     } catch (err: unknown) {
-      set({ budgetItems: prev })
+      set({ budgetItems: prev, ...(hasLinkedShopping ? { shoppingItems: prevShopping } : {}) })
       throw new Error(getApiErrorMessage(err, 'Error deleting budget item'))
     }
   },

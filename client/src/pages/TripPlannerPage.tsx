@@ -739,7 +739,7 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
 
         {activeTab === 'listen' && (
           <div className="trek-desktop-panel" style={{ height: '100%', overflowY: 'auto', overscrollBehavior: 'contain', width: '100%', paddingBottom: 'var(--bottom-nav-h)' }}>
-            <ListsContainer tripId={tripId} packingItems={packingItems} todoItems={todoItems} />
+            <ListsContainer tripId={tripId} packingItems={packingItems} todoItems={todoItems} members={tripMembers} />
           </div>
         )}
 

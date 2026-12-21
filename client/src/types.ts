@@ -88,6 +88,8 @@ export interface TodoItem {
   priority: number
 }
 
+export type { ShoppingItem } from '@trek/shared'
+
 export interface TripFile {
   id: number
   trip_id: number

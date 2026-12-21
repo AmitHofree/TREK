@@ -64,6 +64,7 @@ import roadtrip from './roadtrip';
 import settings from './settings';
 import share from './share';
 import shared from './shared';
+import shopping from './shopping';
 import storage from './storage';
 import studioFonts from './studioFonts';
 import studioLayers from './studioLayers';
@@ -131,6 +132,7 @@ const locale = {
   ...native,
   ...notifications,
   ...todo,
+  ...shopping,
   ...notif,
   ...journey,
   ...studioFonts,

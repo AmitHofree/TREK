@@ -7,6 +7,7 @@ const oauth: TranslationStrings = {
   'oauth.scope.group.atlas': 'Atlas',
   'oauth.scope.group.packing': 'Packning',
   'oauth.scope.group.todos': 'Att göra',
+  'oauth.scope.group.shopping': 'Inköp',
   'oauth.scope.group.budget': 'Budget', // same-as-en
   'oauth.scope.group.reservations': 'Bokningar',
   'oauth.scope.group.collab': 'Samarbete',
@@ -48,6 +49,11 @@ const oauth: TranslationStrings = {
   'oauth.scope.todos:write.label': 'Hantera uppgiftslistor',
   'oauth.scope.todos:write.description':
     'Skapa, uppdatera, aktivera/inaktivera, ta bort och ändra ordningen på uppgifter',
+  'oauth.scope.shopping:read.label': 'Visa inköpslistor',
+  'oauth.scope.shopping:read.description': 'Läs varor, antal, kategorier och status i resans inköpslista',
+  'oauth.scope.shopping:write.label': 'Hantera inköpslistor',
+  'oauth.scope.shopping:write.description':
+    'Lägg till, uppdatera, bocka av, ta bort, sortera om och rensa inköpslistan',
   'oauth.scope.budget:read.label': 'Visa budget',
   'oauth.scope.budget:read.description': 'Läs om budgetposter och kostnadsfördelning',
   'oauth.scope.budget:write.label': 'Hantera budgeten',

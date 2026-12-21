@@ -7,6 +7,7 @@
 export const TAB_PANEL_LOADS: ReadonlyArray<() => Promise<unknown>> = [
   () => import('../../components/Planner/ReservationsPanel'),
   () => import('../../components/Packing/PackingListPanel'),
+  () => import('../../components/Shopping/ShoppingListPanel'),
   () => import('../../components/Todo/TodoListPanel'),
   () => import('../../components/Files/FileManager'),
   () => import('../../components/Budget/CostsPanel'),

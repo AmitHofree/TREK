@@ -108,6 +108,8 @@ import { SessionActivityModule } from './sessions/session-activity.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { SettingsModule } from './settings/settings.module';
 import { ShareModule } from './share/share.module';
+import { ShoppingBudgetModule } from './shopping-budget/shopping-budget.module';
+import { ShoppingModule } from './shopping/shopping.module';
 import { SkiRoutingModule } from './ski-routing/ski-routing.module';
 import { StorageModule } from './storage/storage.module';
 import { SystemNoticesModule } from './system-notices/system-notices.module';
@@ -185,6 +187,8 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
     SchoolHolidaysModule,
     PackingModule,
     TodoModule,
+    ShoppingModule,
+    ShoppingBudgetModule,
     BudgetModule,
     ReservationsModule,
     DaysModule,

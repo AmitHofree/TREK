@@ -7,6 +7,7 @@ const oauth: TranslationStrings = {
   'oauth.scope.group.atlas': 'Atlas',
   'oauth.scope.group.packing': 'Αποσκευές',
   'oauth.scope.group.todos': 'Εργασίες',
+  'oauth.scope.group.shopping': 'Αγορές',
   'oauth.scope.group.budget': 'Προϋπολογισμός',
   'oauth.scope.group.reservations': 'Κρατήσεις',
   'oauth.scope.group.collab': 'Συνεργασία',
@@ -47,6 +48,12 @@ const oauth: TranslationStrings = {
   'oauth.scope.todos:read.description': 'Ανάγνωση εργασιών ταξιδιού και αναθέσεων κατηγοριών',
   'oauth.scope.todos:write.label': 'Διαχείριση λιστών εργασιών',
   'oauth.scope.todos:write.description': 'Δημιουργία, ενημέρωση, εναλλαγή, διαγραφή και αναδιάταξη εργασιών',
+  'oauth.scope.shopping:read.label': 'Προβολή λιστών αγορών',
+  'oauth.scope.shopping:read.description':
+    'Ανάγνωση ειδών, ποσοτήτων, κατηγοριών και κατάστασης της λίστας αγορών ταξιδιού',
+  'oauth.scope.shopping:write.label': 'Διαχείριση λιστών αγορών',
+  'oauth.scope.shopping:write.description':
+    'Προσθήκη, ενημέρωση, επισήμανση, διαγραφή, αναδιάταξη και εκκαθάριση λίστας αγορών',
   'oauth.scope.budget:read.label': 'Προβολή προϋπολογισμού',
   'oauth.scope.budget:read.description': 'Ανάγνωση στοιχείων προϋπολογισμού και ανάλυσης εξόδων',
   'oauth.scope.budget:write.label': 'Διαχείριση προϋπολογισμού',

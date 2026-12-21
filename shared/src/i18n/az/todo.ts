@@ -3,6 +3,7 @@ import type { TranslationStrings } from '../types';
 const todo: TranslationStrings = {
   'todo.emptyFiltered': 'Bu filtrə uyğun tapşırıq yoxdur',
   'todo.subtab.packing': 'Baqaj siyahısı',
+  'todo.subtab.shopping': 'Alış-veriş siyahısı',
   'todo.subtab.todo': 'Tapşırıqlar',
   'todo.completed': 'tamamlanıb',
   'todo.filter.all': 'Hamısı',

@@ -61,6 +61,12 @@ const FIXTURES: Record<TrekWsEventName, Record<string, unknown>> = {
   'todo:deleted': { itemId: 4 },
   'todo:assignees': { category: 'before', assignees: [1] },
   'todo:reordered': { orderedIds: [4, 3] },
+  'shopping:created': { item: { id: 5 } },
+  'shopping:batch-created': { items: [{ id: 5 }, { id: 6 }] },
+  'shopping:updated': { item: { id: 5 } },
+  'shopping:deleted': { itemId: 5 },
+  'shopping:reordered': { orderedIds: [5, 6] },
+  'shopping:cleared': { deletedIds: [5] },
   'budget:created': { item: { id: 11 } },
   'budget:updated': { item: { id: 11 } },
   'budget:deleted': { itemId: 11 },
@@ -206,7 +212,7 @@ const DRIFT_VARIANTS: Partial<Record<TrekWsEventName, Record<string, unknown>[]>
 };
 
 describe('@trek/shared realtime event registry', () => {
-  it('WSEVT-REG-001: pins the authoritative inventory counts (84 trip + 44 user = 128)', () => {
+  it('WSEVT-REG-001: pins the authoritative inventory counts (90 trip + 44 user = 134)', () => {
     // 67th to 69th trip event: the three collab:link:* a shared link emits.
     // 70th and 71st: the road trip's vias and tracks, which used to be written silently.
     // 74th: docsync:changed, so a sync run that moved documents refreshes the
@@ -236,9 +242,11 @@ describe('@trek/shared realtime event registry', () => {
     // place of the trip or unlinked shows in its place detail for every member.
     // 44th user event: journey:entry:commented, so a comment under a journal
     // entry shows for everyone on the journey with their own rights (#1702).
-    expect(TREK_WS_TRIP_EVENT_NAMES).toHaveLength(84);
+    // 85th to 90th trip events: shopping:created, batch-created, updated,
+    // deleted, reordered, cleared.
+    expect(TREK_WS_TRIP_EVENT_NAMES).toHaveLength(90);
     expect(TREK_WS_USER_EVENT_NAMES).toHaveLength(44);
-    expect(TREK_WS_EVENT_NAMES).toHaveLength(128);
+    expect(TREK_WS_EVENT_NAMES).toHaveLength(134);
   });
 
   it('WSEVT-REG-002: every name is domain:action shaped and outside the reserved plugin: namespace', () => {

@@ -39,7 +39,7 @@ import { useSettingsStore } from '../store/settingsStore'
 import { useAddonStore } from '../store/addonStore'
 import { useTripAddonsStore } from '../store/tripAddonsStore'
 import { tripAddonEnabled } from '../utils/tripAddons'
-import type { TripAddon } from '@trek/shared'
+import type { ShoppingItem, TripAddon } from '@trek/shared'
 import type { Trip, Day, Place, PackingItem, TodoItem, BudgetItem, Reservation, TripFile, Accommodation, TripMember } from '../types'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -50,6 +50,7 @@ interface TripBundle {
   places: Place[]
   packingItems: PackingItem[]
   todoItems: TodoItem[]
+  shoppingItems?: ShoppingItem[]
   budgetItems: BudgetItem[]
   reservations: Reservation[]
   files: TripFile[]
@@ -129,6 +130,7 @@ async function syncTrip(tripId: number, isCurrent: () => boolean): Promise<void>
     () => replaceTripRows('places', tripId, bundle.places),
     () => replaceTripRows('packingItems', tripId, bundle.packingItems),
     () => replaceTripRows('todoItems', tripId, bundle.todoItems),
+    () => replaceTripRows('shoppingItems', tripId, bundle.shoppingItems ?? []),
     () => replaceTripRows('budgetItems', tripId, bundle.budgetItems),
     () => replaceTripRows('reservations', tripId, bundle.reservations),
     () => replaceTripRows('tripFiles', tripId, bundle.files),

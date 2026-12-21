@@ -3,6 +3,7 @@ import type { TranslationStrings } from '../types';
 const todo: TranslationStrings = {
   'todo.emptyFiltered': '没有符合此筛选条件的任务',
   'todo.subtab.packing': '行李清单',
+  'todo.subtab.shopping': '购物清单',
   'todo.subtab.todo': '待办事项',
   'todo.completed': '已完成',
   'todo.filter.all': '全部',

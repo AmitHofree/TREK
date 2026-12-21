@@ -1020,6 +1020,15 @@
       "mobile": ["src/mobile/screens/trip/tabs/MTaskSheet.tsx"]
     },
     {
+      "feature": "Shopping list and expense logging: useShoppingList",
+      "hooks": [
+        "src/components/Shopping/useShoppingList.ts",
+        "src/components/Shopping/shoppingListModel.ts"
+      ],
+      "desktop": ["src/components/Shopping/ShoppingListPanel.tsx"],
+      "mobile": ["src/mobile/screens/trip/tabs/MShoppingListTab.tsx"]
+    },
+    {
       "feature": "To-do list and task add/edit form: useTodoList",
       "hooks": ["src/components/Todo/useTodoList.ts"],
       "desktop": ["src/components/Todo/TodoListPanel.tsx"],

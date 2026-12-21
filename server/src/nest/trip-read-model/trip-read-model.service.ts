@@ -10,11 +10,12 @@ import { FilesService } from '../files/files.service';
 import { PackingService } from '../packing/packing.service';
 import { PlacesService } from '../places/places.service';
 import { ReservationsService } from '../reservations/reservations.service';
+import { ShoppingService } from '../shopping/shopping.service';
 import { TodoService } from '../todo/todo.service';
 import { TripMembersService } from '../trip-members/trip-members.service';
 import { withoutFeedToken } from '../trips/trips.service';
 import { InjectRepository } from '@mikro-orm/nestjs';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 /**
  * The two read aggregates over a trip: the MCP summary and the offline bundle.
@@ -40,6 +41,7 @@ export class TripReadModelService {
     private readonly todo: TodoService,
     private readonly files: FilesService,
     private readonly addons: AddonsService,
+    @Optional() private readonly shopping?: ShoppingService,
   ) {}
 
   // ── Trip summary (used by MCP get_trip_summary tool) ──────────────────────
@@ -85,6 +87,13 @@ export class TripReadModelService {
       checked: (packingItems as { checked: number }[]).filter((i) => i.checked).length,
     };
 
+    const shoppingItems = this.shopping ? await this.shopping.listItems(tripId) : [];
+    const shopping = {
+      items: shoppingItems,
+      total: shoppingItems.length,
+      checked: shoppingItems.filter((i) => i.checked).length,
+    };
+
     const reservations = await this.reservations.list(tripId);
     const collab_notes = await this.collab.listNotes(tripId);
 
@@ -95,6 +104,7 @@ export class TripReadModelService {
       accommodations,
       budget,
       packing,
+      shopping,
       reservations,
       collab_notes,
     };
@@ -105,11 +115,11 @@ export class TripReadModelService {
   /**
    * Aggregates every trip sub-collection for offline caching (legacy /:id/bundle).
    *
-   * A section whose addon is off for this trip (Lists for packing and todos,
-   * Costs) goes out as an empty list rather than being left out, so a client
-   * that replaces its cache from the bundle drops what it may no longer show,
-   * and one that expects every key still finds it. With Documents off the files
-   * keep the ones a booking, place, expense, note or message carries.
+   * A section whose addon is off for this trip (Lists for packing, shopping and
+   * todos, Costs) goes out as an empty list rather than being left out, so a
+   * client that replaces its cache from the bundle drops what it may no longer
+   * show, and one that expects every key still finds it. With Documents off the
+   * files keep the ones a booking, place, expense, note or message carries.
    */
   async bundle(tripId: string, trip: { id: number; user_id: number }, viewerId: number) {
     const { days } = await this.days.list(tripId);
@@ -124,6 +134,7 @@ export class TripReadModelService {
       // (#858) never land in this viewer's offline cache.
       packingItems: packingOn ? await this.packing.listItems(tripId, viewerId) : [],
       todoItems: packingOn ? await this.todo.listItems(tripId) : [],
+      shoppingItems: packingOn && this.shopping ? await this.shopping.listItems(tripId) : [],
       budgetItems: (await on(ADDON_IDS.BUDGET)) ? await this.budget.listBudgetItems(tripId) : [],
       reservations: await this.reservations.list(tripId),
       files: await this.files.listFiles(tripId, false, !(await on(ADDON_IDS.DOCUMENTS))),

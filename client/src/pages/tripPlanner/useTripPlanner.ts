@@ -130,6 +130,7 @@ export function useTripPlanner({ placeLinkState }: { placeLinkState?: unknown } 
   const storedAssignments = useTripStore(s => s.assignments)
   const packingItems = useTripStore(s => s.packingItems)
   const todoItems = useTripStore(s => s.todoItems)
+  const shoppingItems = useTripStore(s => s.shoppingItems)
   const categories = useTripStore(s => s.categories)
   const reservations = useTripStore(s => s.reservations)
   // Live flight states (status, position, delay) for the trip's flights, desktop and phone alike.
@@ -774,7 +775,7 @@ export function useTripPlanner({ placeLinkState }: { placeLinkState?: unknown } 
 
   return {
     tripId, navigate, toast, t, language, locale, settings, placesPhotosEnabled,
-    trip, days, places, assignments, storedAssignments, packingItems, todoItems, categories, reservations, budgetItems, files,
+    trip, days, places, assignments, storedAssignments, packingItems, todoItems, shoppingItems, categories, reservations, budgetItems, files,
     selectedDayId, isLoading: opening, tripActions, can, canUploadFiles,
     pushUndo, undo, canUndo, lastActionLabel, handleUndo,
     enabledAddons, collabFeatures, journalId: journal.openJournalId, tripAccommodations, setTripAccommodations,

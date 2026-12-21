@@ -3,6 +3,7 @@ import type { TranslationStrings } from '../types';
 const todo: TranslationStrings = {
   'todo.emptyFiltered': 'Tidak ada tugas yang cocok dengan filter ini',
   'todo.subtab.packing': 'Daftar Perlengkapan',
+  'todo.subtab.shopping': 'Daftar belanja',
   'todo.subtab.todo': 'Tugas',
   'todo.completed': 'selesai',
   'todo.filter.all': 'Semua',
